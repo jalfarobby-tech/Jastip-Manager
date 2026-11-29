@@ -45,7 +45,7 @@ type Scene = { title: string; body: string; dur: number; steps: number[] }
 const SCENES: Scene[] = [
   {
     title: 'Catat pesanan',
-    body: 'Tulis nama dan kode barang, pesanan langsung rapi dan total tagihannya terhitung sendiri.',
+    body: 'Tulis nama barang dan jumlahnya, pesanan langsung rapi dan total tagihannya terhitung sendiri.',
     dur: 4800,
     steps: [700, 1900, 2150, 3600], // 1 kursor jalan, 2 klik, 3 kartu masuk, 4 kursor pergi
   },
@@ -130,7 +130,7 @@ function CustomerRow({ initial, name, codes, total, paid, fresh }: { initial: st
         <span className="mt-[5px] flex flex-wrap items-center gap-[6px]">
           {codes.map(([k, q]) => (
             <span key={k} className="flex items-center gap-[3px] text-[11px] font-semibold text-[var(--muted)]">
-              <Code>{k}</Code>×{q}
+              <span className="text-[var(--ink)]">{k}</span>×{q}
             </span>
           ))}
         </span>
@@ -162,10 +162,10 @@ function PelangganScreen({ added, btnRef, pressed }: { added: boolean; btnRef: R
       </motion.button>
       <ul className="overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--surface)]">
         <AnimatePresence initial={false}>
-          {added && <CustomerRow key="anisa" fresh initial="A" name="Anisa" codes={[['A01', '2'], ['B01', '1']]} total={557000} paid={false} />}
+          {added && <CustomerRow key="anisa" fresh initial="A" name="Anisa" codes={[['Sunscreen', '2'], ['Coklat Meiji', '1']]} total={557000} paid={false} />}
         </AnimatePresence>
-        <CustomerRow initial="D" name="Dewi" codes={[['A02', '3']]} total={387000} paid={false} />
-        <CustomerRow initial="S" name="Sinta" codes={[['A01', '2'], ['A03', '1']]} total={339000} paid />
+        <CustomerRow initial="D" name="Dewi" codes={[['Tumbler', '3']]} total={387000} paid={false} />
+        <CustomerRow initial="S" name="Sinta" codes={[['Sunscreen', '2'], ['Teh matcha', '1']]} total={339000} paid />
       </ul>
     </div>
   )
