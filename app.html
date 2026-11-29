@@ -1312,7 +1312,15 @@ async function refreshSell(tids){
 function setSync(s){APP.sync=s;var el=document.getElementById('syncdot');if(el){el.className='syncdot '+s;el.title=s==='ok'?'Tersimpan':s==='saving'?'Menyimpan…':'Belum tersimpan'}}
 function typing(){var a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function softRender(){if(APP.phase==='app'&&!UI.modal&&!typing())render()}
-function isNet(e){var m=String(e&&e.message||e).toLowerCase();return !e||!e.code&&(m.indexOf('fetch')>=0||m.indexOf('network')>=0||m.indexOf('load failed')>=0||m.indexOf('timeout')>=0)}
+function isNet(e){
+  var m=String(e&&e.message||e).toLowerCase(),c=String(e&&e.code||''),st=Number(e&&(e.status||e.statusCode))||0;
+  if(!e)return true;
+  /* gangguan sementara di sisi server (sibuk, mulai ulang, batas sementara): coba lagi, jangan buang perubahan */
+  if(st===408||st===429||st>=500)return true;
+  if(/^(57014|53300|53400|40001|40P01|PGRST002|PGRST003|08\d\d\d)$/.test(c))return true;
+  if(m.indexOf('upstream')>=0||m.indexOf('bad gateway')>=0||m.indexOf('service unavailable')>=0||m.indexOf('gateway time')>=0||m.indexOf('statement timeout')>=0||m.indexOf('schema cache')>=0||m.indexOf('too many connections')>=0||m.indexOf('unexpected token')>=0||m.indexOf('<html')>=0||m.indexOf('is not valid json')>=0)return true;
+  return !c&&(m.indexOf('fetch')>=0||m.indexOf('network')>=0||m.indexOf('load failed')>=0||m.indexOf('timeout')>=0||m.indexOf('abort')>=0);
+}
 function save(){
   if(APP.phase!=='app')return;
   try{fund()}catch(e){}
@@ -1324,11 +1332,11 @@ async function flush(){
   APP.syncing=true;
   try{
     while(APP.dirty){APP.dirty=false;await syncOnce()}
-    APP.lastSave=Date.now();
+    APP.lastSave=Date.now();APP.retry=0;
     setSync('ok');
   }catch(e){
     APP.dirty=true;
-    if(isNet(e)){setSync('err');toast('Tidak ada koneksi. Perubahan akan dicoba lagi otomatis.');APP.tm=setTimeout(flush,8000)}
+    if(isNet(e)){APP.retry=Math.min((APP.retry||0)+1,6);setSync('err');toast(APP.retry>2?'Server sedang sibuk. Perubahanmu aman di layar dan dicoba lagi otomatis.':'Tidak ada koneksi. Perubahan akan dicoba lagi otomatis.');APP.tm=setTimeout(flush,Math.min(8000*Math.pow(2,APP.retry-1),60000))}
     else{
       APP.dirty=false;toast('Gagal menyimpan: '+idErr(e));
       try{await loadAll();setSync('ok');UI.modal=null;render()}catch(e2){setSync('err')}
@@ -1337,6 +1345,10 @@ async function flush(){
   APP.syncing=false;
 }
 window.addEventListener('beforeunload',function(e){if(APP.dirty||APP.syncing){e.preventDefault();e.returnValue=''}});
+window.addEventListener('online',function(){if(APP.dirty&&!APP.syncing){clearTimeout(APP.tm);APP.retry=0;flush()}});
+(function(){var last=0;function oops(){var n=Date.now();if(n-last<15000)return;last=n;try{toast('Ada gangguan kecil. Kalau tampilan tidak berubah, muat ulang halaman. Data tidak hilang.')}catch(e){}}
+window.addEventListener('unhandledrejection',function(ev){var r=ev&&ev.reason;if(isNet(r))return;oops()});
+window.addEventListener('error',function(ev){if(ev&&ev.message&&/ResizeObserver/.test(ev.message))return;oops()})})();
 
 /* ---------- baca data ---------- */
 async function fetchAll(table,cols,ord,mod){
@@ -1589,6 +1601,8 @@ function idErr(e){
   if(m.indexOf('valid email')>=0||m.indexOf('invalid email')>=0)return 'Format email tidak valid.';
   if(m.indexOf('rate limit')>=0||m.indexOf('too many')>=0)return 'Terlalu sering mencoba. Tunggu beberapa menit lalu coba lagi.';
   if(m.indexOf('fetch')>=0||m.indexOf('network')>=0||m.indexOf('load failed')>=0)return 'Tidak ada koneksi internet.';
+  if(isNet(e)&&m.indexOf('fetch')<0)return 'Server sedang sibuk. Coba lagi sebentar lagi.';
+  if(m.indexOf('jwt expired')>=0||m.indexOf('not authenticated')>=0)return 'Sesi habis. Silakan masuk lagi.';
   if(m.indexOf('row-level security')>=0||m.indexOf('permission denied')>=0)return 'Peranmu tidak punya izin untuk tindakan ini.';
   if(m.indexOf('duplicate key')>=0||m.indexOf('unique')>=0)return 'Data dengan nama atau kode yang sama sudah ada.';
   return (e&&e.message)||'Terjadi kesalahan.';
