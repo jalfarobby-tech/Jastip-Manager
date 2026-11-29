@@ -817,7 +817,7 @@ svg.i{stroke-width:1.75}
 .pr-card .pi.bad{background:var(--red)}.pr-card .pi.warn{background:var(--amber)}.pr-card .pi.ok{background:var(--green)}
 .auth{background:#1a2587}
 .auth-h{font-family:var(--f-body);font-weight:800;letter-spacing:-.025em;line-height:1.08;font-size:clamp(2rem,9vw,2.8rem)}
-html[data-dn] .code{display:none}
+html[data-dn] .code{display:none}html[data-dn] .field.cd{display:none}html[data-dn] .pv .mono{font-family:inherit}
 html[data-dn] .pick b{font-family:inherit;font-weight:700}
 </style>
 </head>
@@ -981,8 +981,14 @@ async function refreshHashes(){
 function readChat(text,tid){
   var known={};S.items.filter(function(i){return i.trip===tid}).forEach(function(i){known[i.kode]=1});
   var msgs=splitMessages(text),rows=[],ignored=0;
+  /* pelanggan boleh menulis nama barang (bukan hanya kode): nama dikenali dan diganti kodenya sebelum dibaca */
+  var nm=S.items.filter(function(i){return i.trip===tid&&String(i.nama||'').trim().length>=3}).map(function(i){
+    var w=String(i.nama).trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+    return {k:i.kode,len:w.length,re:new RegExp('(^|[^A-Za-z0-9])('+w+')(?![A-Za-z0-9])','gi')};
+  }).sort(function(a,b){return b.len-a.len});
+  function byName(t){nm.forEach(function(x){t=t.replace(x.re,function(_,pre){return pre+x.k+' '})});return t}
   msgs.forEach(function(m){
-    var ex=extractOrders(m.text,known);
+    var ex=extractOrders(nm.length?byName(m.text):m.text,known);
     if(!ex.length){ignored++;return}
     ex.forEach(function(o,k){
       var hash=m.t+'|'+m.name+'|'+m.text.slice(0,80)+'|'+o.code+'|'+k;
@@ -2142,20 +2148,21 @@ function liveOrdName(){
 function modalImport(C){
   if(!UI.preview){
     return sheet('Tempel chat WhatsApp','<div class="sheet-bd"><p class="small muted">Di WhatsApp: buka grup, ketuk titik tiga, Lainnya, Ekspor chat (tanpa media), lalu tempel isinya di bawah. Menyalin beberapa pesan saja juga bisa. Chat yang sudah pernah dimasukkan dilewati otomatis.</p>'+
-      '<textarea id="waText" data-inp="wa" aria-label="Chat WhatsApp" style="min-height:240px;flex:1" placeholder="[31/10/26, 09.12] Rina: A01 x2&#10;[31/10/26, 09.14] Tika: A03 1 sama B01 2pcs">'+esc(UI.waText)+'</textarea></div>'+
+      '<textarea id="waText" data-inp="wa" aria-label="Chat WhatsApp" style="min-height:240px;flex:1" placeholder="'+(isDN(C.t)?'[31/10/26, 09.12] Rina: tumbler hitam x2&#10;[31/10/26, 09.14] Tika: kaos polos 1 sama tumbler 2pcs':'[31/10/26, 09.12] Rina: A01 x2&#10;[31/10/26, 09.14] Tika: A03 1 sama B01 2pcs')+'">'+esc(UI.waText)+'</textarea></div>'+
       '<div class="sheet-ft"><button class="btn primary" data-act="chat-read">Baca chat</button></div>',true);
   }
   var pv=UI.preview,known={};C.items.forEach(function(i){known[i.kode]=1});
   function need(r){return !r.dup&&!known[norm(r.code)]}
+  function lab(r){if(!isDN(C.t))return r.code;var it=C.items.find(function(i){return i.kode===norm(r.code)});return it?it.nama:r.code}
   var rows=pv.rows.slice().sort(function(a,b){return (need(b)?1:0)-(need(a)?1:0)||(a.dup?1:0)-(b.dup?1:0)});
   var nNeed=rows.filter(need).length,nDup=rows.filter(function(r){return r.dup}).length,nOk=rows.length-nNeed-nDup;
   var use=pv.rows.filter(function(r){return !r.skip}).length;
   var body=rows.map(function(r){
     var s=r.dup?st('mut','Sudah pernah dimasukkan'):need(r)?st('warn','Nomor belum terdaftar'):st('ok','Siap');
     var ed=UI.pvEdit===r.id;
-    var h='<div class="pv'+(r.skip?' off':'')+'"><input type="checkbox" data-chg="pvuse" data-id="'+r.id+'" aria-label="Pakai pesanan ini"'+(r.skip?'':' checked')+'><button class="row" style="padding:0;min-height:0;border:0" data-act="pv-edit" data-id="'+r.id+'" aria-expanded="'+ed+'"><div class="grow"><div class="t">'+esc(r.name||'(tanpa nama)')+(r.act==='cancel'?' <span class="st bad">Batalkan</span>':'')+'</div><div class="sub"><span class="mono">'+esc(r.code)+'</span> × '+r.qty+' · '+s+'</div></div><span class="small" style="color:var(--accent);font-weight:600">'+(ed?'Tutup':'Ubah')+'</span></button></div>';
+    var h='<div class="pv'+(r.skip?' off':'')+'"><input type="checkbox" data-chg="pvuse" data-id="'+r.id+'" aria-label="Pakai pesanan ini"'+(r.skip?'':' checked')+'><button class="row" style="padding:0;min-height:0;border:0" data-act="pv-edit" data-id="'+r.id+'" aria-expanded="'+ed+'"><div class="grow"><div class="t">'+esc(r.name||'(tanpa nama)')+(r.act==='cancel'?' <span class="st bad">Batalkan</span>':'')+'</div><div class="sub"><span class="mono">'+esc(lab(r))+'</span> × '+r.qty+' · '+s+'</div></div><span class="small" style="color:var(--accent);font-weight:600">'+(ed?'Tutup':'Ubah')+'</span></button></div>';
     if(ed)h+='<div class="pv-edit"><label class="field"><span>Nama pelanggan</span><input id="pe-name" data-chg="pv" data-id="'+r.id+'" data-f="name" value="'+esc(r.name)+'"></label>'+
-      '<div class="grid2"><label class="field"><span>Nomor barang</span><input id="pe-code" class="upper" list="codeList2" data-chg="pv" data-id="'+r.id+'" data-f="code" value="'+esc(r.code)+'"></label>'+
+      '<div class="grid2"><label class="field cd"><span>Nomor barang</span><input id="pe-code" class="upper" list="codeList2" data-chg="pv" data-id="'+r.id+'" data-f="code" value="'+esc(r.code)+'"></label>'+
       '<label class="field"><span>Jumlah</span><input id="pe-qty" type="number" inputmode="numeric" min="1" data-chg="pv" data-id="'+r.id+'" data-f="qty" value="'+r.qty+'"></label></div>'+
       '<label class="field"><span>Aksi</span><select id="pe-act" data-chg="pv" data-id="'+r.id+'" data-f="act"><option value="add"'+(r.act==='add'?' selected':'')+'>Tambah pesanan</option><option value="cancel"'+(r.act==='cancel'?' selected':'')+'>Batalkan pesanan</option></select></label></div>';
     return h;
