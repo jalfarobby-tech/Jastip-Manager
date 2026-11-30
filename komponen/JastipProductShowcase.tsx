@@ -45,19 +45,19 @@ type Scene = { title: string; body: string; dur: number; steps: number[] }
 const SCENES: Scene[] = [
   {
     title: 'Catat pesanan',
-    body: 'Tulis nama barang dan jumlahnya, pesanan langsung rapi dan total tagihannya terhitung sendiri.',
+    body: 'Tulis nama barang dan jumlahnya. Pesanan tercatat, total tagihan langsung keluar.',
     dur: 3400,
     steps: [450, 1350, 1550, 2550], // 1 kursor jalan, 2 klik, 3 kartu masuk, 4 kursor pergi
   },
   {
     title: 'Pantau untung otomatis',
-    body: 'Modal barang, ongkir, dan untung bersih dihitung otomatis. Kamu tidak perlu membuka kalkulator.',
+    body: 'Modal, ongkir, dan untung bersih dihitung sendiri. Kalkulatornya bisa disimpan.',
     dur: 3300,
     steps: [200, 550, 800, 1050, 1650], // 1 zoom, 2 omzet, 3 modal+ongkir, 4 untung, 5 margin
   },
   {
     title: 'Kirim pengingat',
-    body: 'Pelanggan belum bayar? Satu ketukan, pengingat tagihan langsung terkirim ke WhatsApp mereka.',
+    body: 'Ada yang belum bayar? Ketuk sekali, pengingat tagihan terkirim ke WhatsApp-nya.',
     dur: 3300,
     steps: [600, 1400, 1550, 2050], // 1 kursor jalan, 2 klik, 3 terkirim + toast, (4 sisa)
   },
@@ -473,7 +473,7 @@ export default function JastipProductShowcase({ className = '', bare = false, th
           {!bare && (
             <>
               <p className="mb-3 text-[14px] font-bold text-[var(--blue)]">Jastip Manager</p>
-              <h2 className="max-w-[16em] text-[clamp(1.9rem,4.4vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.025em]">Dari chat pelanggan sampai untung, tanpa catatan manual.</h2>
+              <h2 className="max-w-[16em] text-[clamp(1.9rem,4.4vw,2.9rem)] font-extrabold leading-[1.08] tracking-[-0.025em]">Fokus belanja dan layani pembeli. Rekap, nota, dan untung jalan sendiri.</h2>
             </>
           )}
           <div className={`${bare ? '' : 'mt-9'} flex flex-col gap-1`} role="tablist" aria-label="Adegan demo">
