@@ -38,7 +38,7 @@ const DARK = {
 const tokens = (dark: boolean) => ({ ...(dark ? DARK : LIGHT), fontFamily: FONT }) as CSSProperties
 
 /* Satu kurva gerak untuk semuanya */
-const SPRING = { type: 'spring', stiffness: 120, damping: 20 } as const
+const SPRING = { type: 'spring', stiffness: 170, damping: 22 } as const
 
 /* ---------- Adegan ---------- */
 type Scene = { title: string; body: string; dur: number; steps: number[] }
@@ -46,20 +46,20 @@ const SCENES: Scene[] = [
   {
     title: 'Catat pesanan',
     body: 'Tulis nama barang dan jumlahnya, pesanan langsung rapi dan total tagihannya terhitung sendiri.',
-    dur: 4800,
-    steps: [700, 1900, 2150, 3600], // 1 kursor jalan, 2 klik, 3 kartu masuk, 4 kursor pergi
+    dur: 3400,
+    steps: [450, 1350, 1550, 2550], // 1 kursor jalan, 2 klik, 3 kartu masuk, 4 kursor pergi
   },
   {
     title: 'Pantau untung otomatis',
     body: 'Modal barang, ongkir, dan untung bersih dihitung otomatis. Kamu tidak perlu membuka kalkulator.',
-    dur: 4600,
-    steps: [300, 800, 1150, 1500, 2300], // 1 zoom, 2 omzet, 3 modal+ongkir, 4 untung, 5 margin
+    dur: 3300,
+    steps: [200, 550, 800, 1050, 1650], // 1 zoom, 2 omzet, 3 modal+ongkir, 4 untung, 5 margin
   },
   {
     title: 'Kirim pengingat',
     body: 'Pelanggan belum bayar? Satu ketukan, pengingat tagihan langsung terkirim ke WhatsApp mereka.',
-    dur: 4600,
-    steps: [900, 2000, 2200, 2900], // 1 kursor jalan, 2 klik, 3 terkirim + toast, (4 sisa)
+    dur: 3300,
+    steps: [600, 1400, 1550, 2050], // 1 kursor jalan, 2 klik, 3 terkirim + toast, (4 sisa)
   },
 ]
 
@@ -286,7 +286,13 @@ function Cursor({ x, y, show, pressed }: { x: ReturnType<typeof useMotionValue<n
         animate={{ opacity: pressed ? 0.22 : 0, scale: pressed ? 1 : 0.4 }}
         transition={SPRING}
       />
-      <svg width="22" height="22" viewBox="0 0 24 24" className="relative drop-shadow-[0_2px_3px_rgba(0,0,0,.35)]" aria-hidden>
+      <motion.span
+        className="absolute -left-[15px] -top-[15px] hidden h-[30px] w-[30px] rounded-full border-2 border-[var(--surface)] bg-[var(--ink)]/35 shadow-[0_6px_14px_-4px_rgba(0,0,0,.45)] max-lg:block"
+        initial={false}
+        animate={{ scale: pressed ? 0.78 : 1 }}
+        transition={SPRING}
+      />
+      <svg width="22" height="22" viewBox="0 0 24 24" className="relative drop-shadow-[0_2px_3px_rgba(0,0,0,.35)] max-lg:hidden" aria-hidden>
         <path d="M5 3l14 7.2-6 1.8-2.2 6.2z" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
     </motion.div>
@@ -341,7 +347,7 @@ function Phone({ active, step }: { active: number; step: number }) {
     const click = (active === 0 && step === 2) || (active === 2 && step === 2)
     setPressed(click)
     if (!click) return
-    const t = setTimeout(() => setPressed(false), 320)
+    const t = setTimeout(() => setPressed(false), 240)
     return () => clearTimeout(t)
   }, [active, step])
 
@@ -449,6 +455,10 @@ export default function JastipProductShowcase({ className = '', bare = false, th
   }, [st.a, st.k, inView])
 
   const pick = (i: number) => setSt((p) => ({ a: i, s: 0, k: p.k + 1 }))
+  const swipe = (dx: number) => {
+    if (Math.abs(dx) < 36) return
+    pick((st.a + (dx < 0 ? 1 : SCENES.length - 1)) % SCENES.length)
+  }
 
   return (
     <section
@@ -511,10 +521,24 @@ export default function JastipProductShowcase({ className = '', bare = false, th
         </div>
 
         {/* kanan: HP */}
-        <div className="order-first flex justify-center max-lg:-mb-[140px] lg:order-none lg:justify-end">
-          <div className="max-lg:origin-top max-lg:scale-[.8]">
-            <Phone active={st.a} step={st.s} />
+        <div className="order-first flex flex-col items-center max-lg:-mb-[140px] lg:order-none lg:items-end">
+          {/* HP: indikator adegan gaya cerita, dan geser kiri/kanan untuk pindah adegan */}
+          <div className="mb-3 flex w-[272px] gap-[6px] lg:hidden" aria-hidden>
+            {SCENES.map((s, i) => (
+              <button key={s.title} tabIndex={-1} onClick={() => pick(i)} className="h-[18px] flex-1 py-[8px]">
+                <span className="block h-[3px] overflow-hidden rounded-full bg-[var(--rule-strong)]/40">
+                  {i === st.a && inView && !reduce ? (
+                    <motion.span key={`${st.k}-${st.a}-m`} className="block h-full origin-left bg-[var(--blue)]" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: s.dur / 1000, ease: 'linear' }} />
+                  ) : (
+                    <span className="block h-full origin-left bg-[var(--blue)]" style={{ transform: `scaleX(${i < st.a || (i === st.a && reduce) ? 1 : 0})` }} />
+                  )}
+                </span>
+              </button>
+            ))}
           </div>
+          <motion.div className="max-lg:origin-top max-lg:scale-[.8]" style={{ touchAction: 'pan-y' }} onPanEnd={(_, info) => swipe(info.offset.x)}>
+            <Phone active={st.a} step={st.s} />
+          </motion.div>
         </div>
       </div>
     </section>
