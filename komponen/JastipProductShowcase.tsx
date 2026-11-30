@@ -511,8 +511,8 @@ export default function JastipProductShowcase({ className = '', bare = false, th
         </div>
 
         {/* kanan: HP */}
-        <div className="order-first flex justify-center max-lg:-mb-[70px] lg:order-none lg:justify-end">
-          <div className="max-lg:origin-top max-lg:scale-[.9]">
+        <div className="order-first flex justify-center max-lg:-mb-[140px] lg:order-none lg:justify-end">
+          <div className="max-lg:origin-top max-lg:scale-[.8]">
             <Phone active={st.a} step={st.s} />
           </div>
         </div>

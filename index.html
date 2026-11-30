@@ -356,6 +356,25 @@ em,.hero h1 em,.hd h2 em,.final h2 em{font-style:normal}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0e15;--bg2:#141824;--card:#141824;--ink:#eef1f9;--muted:#a3acc0;--rule:#262c3d;--blue:#93a5ff;--soft:#1d2548}}
 .jpsm{min-height:1100px}@media(min-width:1024px){.jpsm{min-height:760px}}
 h1{text-wrap:balance}
+/* ===== HP: ringkas supaya tidak terlalu panjang di-scroll ===== */
+@media(max-width:700px){
+section{padding:40px 0}
+.hero{padding:22px 0 24px}.hero .wrap{gap:0}.hero .stage{display:none}
+.hero h1{margin:10px 0 12px}.hero p.lead{font-size:1rem;margin:0 0 18px}.hero .alt{margin:12px 0 4px}
+.hd{margin-bottom:20px}.hd p{font-size:.96rem;margin-top:8px}
+#lihat .hd p{display:none}#lihat .gal{margin-top:16px}#lihat .gal figure{flex-basis:54%;max-width:210px}.galn{margin-top:4px}
+#cara .hd p{display:none}
+.flow{gap:18px}.fs .vis,.fs .tag{display:none}.fs h3{font-size:1.25rem;margin:2px 0 4px}.fs .tx p{margin:0;font-size:.94rem;line-height:1.5}.fs .seg{bottom:-18px}
+.fs.plain .nota,.fs.plain .vis{display:none}.ck2 li{padding:4px 0 4px 26px;font-size:.94rem}
+.cmp{gap:10px}.cmp>div{padding:16px 18px}.cmp h3{font-size:1.3rem;margin-bottom:6px}.cmp li{padding:5px 0 5px 28px;font-size:.92rem}.cmp li:nth-child(n+5){display:none}.cmp li::before{top:6px}
+#lainnya .hd p,#peran .hd p{display:none}
+.mini{grid-template-columns:1fr 1fr;gap:10px;margin-top:0}.mini>div{padding:14px}.mini b{font-size:.92rem;margin-bottom:5px}.mini p{font-size:.82rem;line-height:1.45}
+.roles{gap:10px}.role{padding:16px 18px}.role h3{font-size:1.3rem;margin:8px 0 6px}.role ul{font-size:.9rem}
+details{padding:0 16px;margin-bottom:8px;border-radius:14px}summary{font-size:1rem;padding:12px 0;min-height:48px}details p{margin:0 0 14px;font-size:.94rem}
+#faq .hd{margin-bottom:12px}
+.final{padding:36px 20px;border-radius:20px}.final p{margin:12px auto 20px}
+footer{padding:18px 0 90px}.jpsm{min-height:0!important}
+}
 </style>
 </head>
 <body>
@@ -371,7 +390,7 @@ h1{text-wrap:balance}
 <p class="lead rv" style="--d:.25s">Pelanggan tetap pesan lewat WhatsApp. Kamu tempel chat-nya ke Jastip Manager, lalu pesanan, tagihan, daftar belanja, dan untung tiap trip tersusun sendiri.</p>
 <div class="cta rv" style="--d:.4s"><a class="btn pri" href="https://wa.me/628197284796?text=Halo%20Alfa%20Creative%20Persada%2C%20saya%20ingin%20mencoba%20atau%20berlangganan%20Jastip%20Manager." data-coba>Minta akses</a><a class="btn" href="app.html">Masuk ke akun</a></div><p class="alt rv" style="--d:.45s"><a href="#cara">Lihat cara kerjanya</a></p>
 <small class="rv" style="--d:.5s">Tanpa install. Pelangganmu tidak perlu daftar atau pakai aplikasi apa pun.</small></div>
-<div class="stage" id="demo" role="img" aria-label="Chat WhatsApp pelanggan ditempel ke Jastip Manager, lalu muncul Beranda dengan status trip, daftar tugas, dan perkiraan untung bersih"><div class="wa x" style="--d:.1s" aria-hidden="true"><div class="wa-h"><i></i><span><b>Grup Jastip Korea</b><small>pesanan masuk</small></span></div><div class="wa-b"><b>Sinta</b>Kak, mau sunscreen 2 sama coklat meiji 1 ya</div><div class="wa-b" style="--d:.5s"><b>Budi</b>Aku sunscreen 1, coklat meiji 3</div></div>
+<div class="stage" id="hero-demo" role="img" aria-label="Chat WhatsApp pelanggan ditempel ke Jastip Manager, lalu muncul Beranda dengan status trip, daftar tugas, dan perkiraan untung bersih"><div class="wa x" style="--d:.1s" aria-hidden="true"><div class="wa-h"><i></i><span><b>Grup Jastip Korea</b><small>pesanan masuk</small></span></div><div class="wa-b"><b>Sinta</b>Kak, mau sunscreen 2 sama coklat meiji 1 ya</div><div class="wa-b" style="--d:.5s"><b>Budi</b>Aku sunscreen 1, coklat meiji 3</div></div>
 <div class="wa-arr x" style="--d:.7s" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v14M6 13l6 6 6-6"/></svg><span>Tempel ke Jastip Manager, sisanya otomatis</span></div>
 <div class="mk x" style="--d:.2s">
 <div class="mk-bar"><img src="icon.svg" alt="" width="26" height="26"><span class="mk-trip">Trip Korea</span></div>
@@ -388,7 +407,7 @@ h1{text-wrap:balance}
 
 <section id="demo"><div class="wrap"><div class="hd rv"><span class="eye">Lihat cara kerjanya</span><h2>Tiga langkah, <em>tanpa catatan manual.</em></h2><p>Demo singkat yang berjalan sendiri. Klik poin mana saja untuk melihatnya.</p></div>
 <div id="jps-mount" class="jpsm"><noscript><p class="galn">Catat pesanan, pantau untung otomatis, lalu kirim pengingat tagihan lewat WhatsApp.</p></noscript></div></div></section>
-<script>(function(){var m=document.getElementById("jps-mount");if(!m)return;function L(){var s=document.createElement("script");s.src="demo/showcase.js";s.defer=true;document.head.appendChild(s)}if(!("IntersectionObserver"in window)){L();return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();L()}},{rootMargin:"500px"});o.observe(m)})();</script>
+<script>(function(){var m=document.getElementById("jps-mount");if(!m)return;function L(){var s=document.createElement("script");s.src="demo/showcase.js?v=2";s.defer=true;document.head.appendChild(s)}if(!("IntersectionObserver"in window)){L();return}var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();L()}},{rootMargin:"500px"});o.observe(m)})();</script>
 <section id="lihat"><div class="wrap"><div class="hd rv"><span class="eye">Tampilan aplikasi</span><h2>Seperti ini <em>rasanya</em> memakainya.</h2><p>Cuplikan layar asli dari aplikasinya, di HP. Contohnya trip dalam negeri, barang dipesan pakai nama.</p></div>
 <div class="gal">
 <figure class="rv"><div class="ph"><img src="shots/beranda.webp" width="390" height="844" loading="lazy" decoding="async" alt="Beranda Jastip Manager: ringkasan trip, jumlah pelanggan, barang yang belum dibeli, dan daftar yang perlu dikerjakan"></div><figcaption>Beranda<small>Ringkasan trip sekilas</small></figcaption></figure>
@@ -443,7 +462,7 @@ var t='Halo Alfa Creative Persada, saya ingin mencoba atau berlangganan Jastip M
 window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener');dlg.close();cf.reset()});
 var io=new IntersectionObserver(function(en){en.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add('in');io.unobserve(t);
  [].forEach.call(t.querySelectorAll('[data-count]'),count)})},{threshold:.3,rootMargin:'0px 0px -6% 0px'});
-[].forEach.call(document.querySelectorAll('.rv,.fs,#demo'),function(e){if(e.classList.contains('rv')&&e.parentNode.closest('.rv'))return;io.observe(e)});
+[].forEach.call(document.querySelectorAll('.rv,.fs,#hero-demo'),function(e){if(e.classList.contains('rv')&&e.parentNode.closest('.rv'))return;io.observe(e)});
 function count(el){var n=+el.dataset.count,t0=null;el.textContent=(el.dataset.pre||'Rp')+'0';setTimeout(function(){requestAnimationFrame(function s(t){if(!t0)t0=t;var p=Math.min((t-t0)/1600,1),v=Math.round(n*(1-Math.pow(1-p,3)));el.textContent=(el.dataset.pre||'Rp')+v.toLocaleString('id-ID');if(p<1)requestAnimationFrame(s)})},1000)}
 
 var ftb=[].slice.call(document.querySelectorAll('.ftabs button')),ftp=[].slice.call(document.querySelectorAll('.fp'));
