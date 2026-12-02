@@ -822,6 +822,43 @@ html[data-dn] .pick b{font-family:inherit;font-weight:700}
 /* login desktop: isi panel kiri di tengah, bukan menggantung di bawah */
 .auth-h{font-family:var(--f-body)!important;font-weight:800!important;letter-spacing:-.025em!important;line-height:1.08}
 @media(min-width:900px){.auth-hero{padding:48px 72px}.auth-h{font-size:3.4rem;margin-top:auto;max-width:11em}.auth-pts{margin-top:22px;margin-bottom:auto;font-size:1.05rem;gap:14px}.auth-pts li{gap:12px}}
+
+/* ===== kerangka: bolak-balik WhatsApp, navigasi lebih nyaman ===== */
+header.top{transition:box-shadow .2s,background-color .2s}
+header.top.sc{box-shadow:0 8px 20px -16px rgba(20,24,38,.5)}
+header.top .paste-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:44px;height:44px;margin-left:8px;padding:0;border-radius:99px;border:0;background:var(--blue);color:var(--blue-ink);font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 8px 16px -10px rgba(39,64,216,.9);transition:transform .09s}
+header.top .paste-btn:active{transform:scale(.94)}
+header.top .paste-btn svg{width:22px;height:22px}
+header.top .paste-btn span{display:none}
+@media(max-width:699px){
+  header.top .menu-btn{width:44px;padding:0;justify-content:center;margin-left:8px}
+  header.top .menu-btn span{display:none}
+  header.top .menu-btn svg{width:22px;height:22px}
+  .tripsel select{font-size:1.05rem}
+  .syncdot{margin:0 4px 0 auto}
+}
+@media(min-width:700px){header.top .paste-btn{padding:0 18px 0 14px}header.top .paste-btn span{display:inline}}
+.deskpaste{display:none!important}
+nav.tabs .dot.warn{background:#b45309}
+nav.tabs .dot.info{background:var(--blue)}
+@media(max-width:899px){nav.tabs button{min-height:56px}nav.tabs button span:not(.dot){font-size:.76rem;letter-spacing:.005em}}
+nav.tabs button:active svg{transform:scale(.92)}
+nav.tabs button svg{transition:background-color .2s,transform .12s}
+@media(min-width:900px){
+  .deskpaste{display:flex!important;align-items:center;gap:10px;width:100%;margin-bottom:10px;background:var(--blue)!important;color:var(--blue-ink)!important;box-shadow:0 10px 20px -14px rgba(39,64,216,.9)!important}
+  .deskpaste{white-space:nowrap;justify-content:flex-start!important;font-size:.98rem!important}.deskpaste svg{color:var(--blue-ink)}
+  .deskpaste kbd{margin-left:auto;white-space:nowrap;font:600 .68rem/1 var(--f-body);padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;border:0}
+  header.top .paste-btn{display:none}
+}
+#pasteHint{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:40;transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;align-items:center;max-width:calc(100vw - 24px);background:var(--ink);color:var(--surface);border-radius:99px;box-shadow:0 14px 30px -12px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
+#pasteHint.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#pasteHint button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center;gap:10px}
+#pasteHint .ph-go{padding:12px 6px 12px 16px;font-size:.92rem;white-space:nowrap}
+#pasteHint .ph-go svg{width:20px;height:20px;flex:none;color:#7ee2a8}
+#pasteHint .ph-x{width:40px;height:40px;justify-content:center;opacity:.7;margin-right:4px}
+#pasteHint .ph-x svg{width:16px;height:16px}
+@media(min-width:900px){#pasteHint{display:none}}
+@media(prefers-reduced-motion:reduce){#pasteHint{transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -1658,7 +1695,7 @@ async function afterLogin(){
   S=blank();S.role=m.role;
   APP.hashLoaded=false;
   await loadAll();
-  APP.phase='app';UI.tab=allowedTabs()[0];UI.modal=null;
+  APP.phase='app';UI.tab=(function(){try{var o=JSON.parse(localStorage.getItem('jastip.tab')||'null');if(o&&o.s===APP.shop.id&&Date.now()-o.t<43200000&&allowedTabs().indexOf(o.k)>=0)return o.k}catch(e){}return allowedTabs()[0]})();UI.modal=null;
   draw();
   try{startRealtime()}catch(e){}
 }
@@ -1851,14 +1888,17 @@ function tripOpts(t){
 function viewHeader(){
   var t=curTrip();
   var sel=S.trips.length?'<div class="tripsel"><select id="tripSel" data-chg="trip" aria-label="Trip aktif">'+tripOpts(t)+(S.role==='owner'?'<option value="__new">+ Trip baru…</option>':'')+'</select></div>':'<div class="tripsel"><b>Jastip Manager</b></div>';
-  return '<header class="top"><div class="in"><span class="brand">'+logo(28)+'<span class="bn">Jastip Manager</span></span>'+sel+'<span id="syncdot" class="syncdot '+APP.sync+'" title="'+(APP.sync==='ok'?'Tersimpan':APP.sync==='saving'?'Menyimpan…':'Belum tersimpan')+'" role="img" aria-label="'+(APP.sync==='ok'?'Tersimpan':APP.sync==='saving'?'Menyimpan':'Belum tersimpan')+'"></span><button class="menu-btn" data-act="menu" aria-haspopup="dialog">'+ico('menu')+'<span>Menu</span></button></div></header>';
+  return '<header class="top"><div class="in"><span class="brand">'+logo(28)+'<span class="bn">Jastip Manager</span></span>'+sel+'<span id="syncdot" class="syncdot '+APP.sync+'" title="'+(APP.sync==='ok'?'Tersimpan':APP.sync==='saving'?'Menyimpan…':'Belum tersimpan')+'" role="img" aria-label="'+(APP.sync==='ok'?'Tersimpan':APP.sync==='saving'?'Menyimpan':'Belum tersimpan')+'"></span>'+(S.role!=='pembeli'&&S.trips.length?'<button class="paste-btn" data-act="paste-wa" aria-label="Tempel chat WhatsApp">'+ico('wa')+'<span>Tempel chat</span></button>':'')+'<button class="menu-btn" data-act="menu" aria-haspopup="dialog" aria-label="Menu">'+ico('menu')+'<span>Menu</span></button></div></header>';
 }
 function viewNav(C){
   var tabs=allowedTabs();
   if(tabs.length<2)return '<span></span>';
   var belum=C?C.items.filter(function(i){return pending(C,i)}).length:0;
-  return '<nav class="tabs" aria-label="Menu utama"><div class="in">'+tabs.map(function(k){
-    return '<button data-act="tab" data-tab="'+k+'" aria-current="'+(UI.tab===k)+'">'+ico(k)+'<span>'+TAB_LABEL[k]+'</span>'+(k==='belanja'&&belum?'<span class="dot">'+belum+'</span>':'')+'</button>';
+  var nb=0,nm=0;if(C&&C.custs&&S.role!=='pembeli'){C.custs.forEach(function(c){if(c.stage==='bayar')nb++;else if(c.stage!=='none'&&c.stage!=='sent')nm++})}
+  var bd={belanja:[belum,''],tagihan:[nb,' warn'],kirim:[nm,' info']};
+  return '<nav class="tabs" aria-label="Menu utama"><div class="in">'+(S.role!=='pembeli'&&S.trips.length?'<button class="deskpaste" data-act="paste-wa">'+ico('wa')+'<span>Tempel chat</span><kbd>Ctrl V</kbd></button>':'')+tabs.map(function(k){
+    var b=bd[k];
+    return '<button data-act="tab" data-tab="'+k+'" aria-current="'+(UI.tab===k)+'">'+ico(k)+'<span>'+TAB_LABEL[k]+'</span>'+(b&&b[0]?'<span class="dot'+b[1]+'" aria-label="'+b[0]+' perlu perhatian">'+(b[0]>99?'99+':b[0])+'</span>':'')+'</button>';
   }).join('')+'<button class="deskout" data-oa="logout">'+ico('logout')+'<span>Keluar</span></button></div></nav>';
 }
 function viewBanner(){
@@ -1917,7 +1957,7 @@ function viewHome(C){
   var piut2=piut.filter(function(c){return !c.hold.length});
   if(piut2.length)rows.push(todoRow(piut2.length,'warn','Pelanggan belum lunas','Sisa '+rp(piut2.reduce(function(a,c){return a+Math.max(0,c.sisa)},0)),'tagihan'));
   if(!C.items.length)rows=['<div class="onb"><p><b>Belum ada barang.</b> Tempel semua barang yang kamu posting di story sekaligus, satu barang per baris.</p><button class="btn primary" data-act="item-bulk">Tempel daftar barang</button></div>'];
-  else if(!nLines)rows=['<div class="onb"><p><b>Belum ada pesanan.</b> Salin chat WhatsApp, lalu tempel di sini. Nomor barang dan jumlahnya terbaca otomatis.</p><button class="btn primary" data-act="import-open">Tempel chat WhatsApp</button></div>'].concat(rows);
+  else if(!nLines)rows=['<div class="onb"><p><b>Belum ada pesanan.</b> Salin chat WhatsApp, lalu tempel di sini. Nama barang dan jumlahnya terbaca otomatis.</p><button class="btn primary" data-act="import-open">Tempel chat WhatsApp</button></div>'].concat(rows);
   var siapHtml='',pipeHtml='';
   if(!APP.noDeliv&&S.role!=='pembeli'&&C.custs.some(function(c){return c.stage!=='none'})){
     if(siapList.length)siapHtml='<div class="sec"><h2 class="sh">Siap dikabari <span class="cn2">'+siapList.length+'</span></h2><div class="list">'+siapList.slice(0,3).map(function(c){
@@ -2170,7 +2210,7 @@ function modalImport(C){
       '<label class="field"><span>Aksi</span><select id="pe-act" data-chg="pv" data-id="'+r.id+'" data-f="act"><option value="add"'+(r.act==='add'?' selected':'')+'>Tambah pesanan</option><option value="cancel"'+(r.act==='cancel'?' selected':'')+'>Batalkan pesanan</option></select></label></div>';
     return h;
   }).join('');
-  return sheet('Cek hasil bacaan','<div class="sheet-bd" style="padding:0"><div style="padding:14px 18px;border-bottom:1px solid var(--line)"><p><b>'+nOk+' siap</b>'+(nNeed?' · <b>'+nNeed+' perlu dicek</b>':'')+(nDup?' · '+nDup+' sudah pernah dimasukkan':'')+'</p><p class="small muted" style="margin-top:4px">'+pv.total+' pesan dibaca, '+pv.ignored+' tanpa nomor barang diabaikan. Hilangkan centang untuk melewati sebuah baris.'+(nNeed?' Nomor yang belum terdaftar tetap disimpan dan tersambung begitu barangnya ditambahkan.':'')+'</p></div>'+
+  return sheet('Cek hasil bacaan','<div class="sheet-bd" style="padding:0"><div style="padding:14px 18px;border-bottom:1px solid var(--line)"><p><b>'+nOk+' siap</b>'+(nNeed?' · <b>'+nNeed+' perlu dicek</b>':'')+(nDup?' · '+nDup+' sudah pernah dimasukkan':'')+'</p><p class="small muted" style="margin-top:4px">'+pv.total+' pesan dibaca, '+pv.ignored+' tanpa nama barang yang dikenal diabaikan. Hilangkan centang untuk melewati sebuah baris.'+(nNeed?' Nomor yang belum terdaftar tetap disimpan dan tersambung begitu barangnya ditambahkan.':'')+'</p></div>'+
     '<datalist id="codeList2">'+C.items.map(function(i){return '<option value="'+esc(i.kode)+'">'}).join('')+'</datalist>'+
     (rows.length?body:'<div class="empty">Tidak ada nomor barang yang terbaca. Periksa format chat atau daftar barang.</div>')+'</div>'+
     '<div class="sheet-ft"><button class="btn" data-act="pv-back">Kembali</button><button class="btn primary" data-act="pv-apply"'+(use?'':' disabled')+'>Simpan '+use+' pesanan</button></div>',true);
@@ -2491,7 +2531,7 @@ function liveTrip(){var el=document.getElementById('trip-preview');if(!el)return
 
 /* ---------- aksi ---------- */
 async function doRefresh(){var b=document.querySelector('[data-act=refresh]');if(b)b.classList.add('spin');try{if(APP.dirty)await flush();await loadAll();softRender();toast('Data diperbarui')}catch(e){var b2=document.querySelector('[data-act=refresh]');if(b2)b2.classList.remove('spin');toast('Belum bisa memuat. Periksa koneksi internet.')}}
-function goTab(k){UI.tab=k;UI.q='';UI.qo='';UI.sf='';render();poll(false);window.scrollTo(0,0);var m=document.querySelector('main');if(m){m.classList.add('enter');setTimeout(function(){m.classList.remove('enter')},600)}}
+function goTab(k){UI.sc=UI.sc||{};UI.sc[UI.tab]=window.scrollY;var same=UI.tab===k;UI.tab=k;UI.q='';UI.qo='';UI.sf='';try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}try{localStorage.setItem('jastip.tab',JSON.stringify({k:k,t:Date.now(),s:APP.shop&&APP.shop.id}))}catch(e){}render();poll(false);window.scrollTo(0,same?0:(UI.sc[k]||0));var m=document.querySelector('main');if(m){m.classList.add('enter');setTimeout(function(){m.classList.remove('enter')},600)}}
 function buzz(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
 function readNum(id){var el=document.getElementById(id);return el?(el.dataset.money?numIn(el.value):parseFloat(el.value)):NaN}
 function buyItem(C,id,q,pr){
@@ -2543,6 +2583,7 @@ document.addEventListener('click',function(e){
       if(wr){wr.hidden=!on1;var oi=document.getElementById('o-ong');if(on1&&oi)oi.focus();if(!on1&&oi)oi.value=''}liveOrder();break}
     case 'ord-del':var ro=el.closest('.orow');if(ro&&document.querySelectorAll('#ord-rows .orow').length>1){ro.remove();liveOrder()}break;
     case 'line-new':UI.modal={type:'line-new'};UI.focus='o-nama';render();break;
+    case 'paste-wa':pasteWA();break;
     case 'import-open':UI.modal={type:'import'};UI.preview=null;UI.focus='waText';render();break;
     case 'chat-read':
       var txt=val('waText');UI.waText=txt;
@@ -2735,6 +2776,44 @@ document.addEventListener('submit',function(e){
     save();UI.modal=null;render();toast('Trip disimpan');
   }
 });
+
+
+/* ---------- bolak-balik WhatsApp: tempel cepat ---------- */
+function canPaste(){return APP.phase==='app'&&S&&S.role!=='pembeli'&&!!curTrip()}
+function readNow(){setTimeout(function(){var b=document.querySelector('[data-act=chat-read]');if(b)b.click()},30)}
+function openImportWith(txt){UI.modal={type:'import'};UI.preview=null;UI.waText=txt||'';UI.focus=txt?null:'waText';render();if(txt&&txt.trim())readNow()}
+async function pasteWA(){
+  if(!canPaste()){toast('Buat trip dulu, baru bisa tempel chat');return}
+  hideHint();
+  var t='';
+  try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
+  if(!t||!t.trim()){openImportWith('');toast('Belum ada chat yang disalin. Tempel manual di kotak ini.');return}
+  openImportWith(t);
+}
+document.addEventListener('paste',function(e){
+  var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(UI.modal||!canPaste())return;
+  var tx=(e.clipboardData||window.clipboardData).getData('text');
+  if(!tx||tx.trim().length<8)return;
+  e.preventDefault();openImportWith(tx);
+});
+var HINT={t:0,hid:0};
+function hintOff(){try{return +localStorage.getItem('jastip.hint.off')>Date.now()}catch(e){return false}}
+function hideHint(){var h=document.getElementById('pasteHint');if(h)h.classList.remove('on');clearTimeout(HINT.t)}
+function showHint(){
+  var h=document.getElementById('pasteHint');
+  if(!h){h=document.createElement('div');h.id='pasteHint';h.setAttribute('role','status');
+    h.innerHTML='<button type="button" class="ph-go" data-ph="go">'+ico('wa')+'<span>Habis salin chat? <b>Tempel sekarang</b></span></button><button type="button" class="ph-x" data-ph="x" aria-label="Sembunyikan">'+ico('x')+'</button>';
+    document.body.appendChild(h);
+    h.addEventListener('click',function(e){var b=e.target.closest('[data-ph]');if(!b)return;if(b.dataset.ph==='go')pasteWA();else{hideHint();try{localStorage.setItem('jastip.hint.off',String(Date.now()+3*864e5))}catch(x){}toast('Petunjuk ini disembunyikan 3 hari')}})}
+  h.classList.add('on');clearTimeout(HINT.t);HINT.t=setTimeout(hideHint,9000);
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){HINT.hid=Date.now();return}
+  var away=Date.now()-HINT.hid;
+  if(HINT.hid&&away>2500&&away<900000&&canPaste()&&!UI.modal&&!hintOff())showHint();
+});
+(function(){var tp=document.body;var on=false;window.addEventListener('scroll',function(){var v=window.scrollY>6;if(v!==on){on=v;var h=document.querySelector('header.top');if(h)h.classList.toggle('sc',v)}},{passive:true})})();
 
 UI.pvEdit=null;UI.cf='belum';UI.filter='semua';UI.focus=null;
 boot();
