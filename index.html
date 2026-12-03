@@ -19,9 +19,9 @@
 </script>
 <title>Jastip Manager: Aplikasi Catat Pesanan Jastip dari Chat WhatsApp</title>
 <style>
-:root{--bg:#f3eee5;--bg2:#e9e2d5;--card:#fff;--ink:#16130f;--muted:#6b645a;--rule:#d9d1c2;--blue:#2740d8;--blue-ink:#fff;--soft:#e8ecff;--hi:#ffe14d;--hi-ink:#2a2300;--green:#0f7a3d;
+:root{--bg:#f6f5f1;--bg2:#ecebe5;--card:#fff;--ink:#15171d;--muted:#5a5d66;--rule:#dedcd3;--blue:#2740d8;--blue-ink:#fff;--soft:#e9edff;--hi:#ffe14d;--hi-ink:#2a2300;--green:#0f7a3d;
 --serif:'Instrument Serif',Georgia,'Times New Roman',serif;--sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#12100d;--bg2:#1b1814;--card:#1f1b16;--ink:#f3eee5;--muted:#a79f92;--rule:#35302a;--blue:#93a5ff;--blue-ink:#0c1230;--soft:#1d2548;--green:#62d18f;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--bg2:#1a1d24;--card:#171a21;--ink:#eceef3;--muted:#9ba0ac;--rule:#2a2e38;--blue:#8ea0ff;--blue-ink:#0c1230;--soft:#1e2540;--green:#62d18f;color-scheme:dark}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -388,8 +388,8 @@ footer{padding:18px 0 90px}.jpsm{min-height:0!important}
 @media(min-width:701px){.hero h1{font-size:clamp(2.4rem,4.6vw,3.6rem);line-height:1.05;text-wrap:balance}}
 
 /* ===== Huruf & warna teks: satu keluarga huruf, bobot sedang, teks hanya ink/abu; biru hanya untuk tombol dan penanda ===== */
-:root{--ink2:#3a352d;--soft-ink:#5f584d}
-@media(prefers-color-scheme:dark){:root{--ink2:#d8d1c4;--soft-ink:#a79f92}}
+:root{--ink2:#2c2f38;--soft-ink:#5a5d66}
+@media(prefers-color-scheme:dark){:root{--ink2:#d5d8e0;--soft-ink:#9ba0ac}}
 body{font-weight:400;line-height:1.6;font-feature-settings:"ss01" 0;text-rendering:optimizeLegibility}
 h1,h2,h3,summary,.brand b,.nota .who,.tot,.big,.stats b,.mk-h,.mk-gain b,.path h3,#cf h2,.ftx h3,.stamp,.pv .ln.big span,.sgn{font-weight:600;letter-spacing:-.022em}
 .hero h1{font-weight:600;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
@@ -421,6 +421,41 @@ p,.hd p,.hero p,details p,.mini p{color:var(--soft-ink)}
 /* angka sejajar rapi */
 .tot,.big,.stats b,.mk-st b,.mk-gain b,.pv .ln.big span,.nota,.mk-n,.mk-list{font-variant-numeric:tabular-nums}
 .hero a.lnk,.hero .more{color:var(--ink2);font-weight:500}
+
+:root{--bg:#f6f5f1;--bg2:#ecebe5;--card:#fff;--ink:#15171d;--muted:#5a5d66;--rule:#dedcd3;--blue:#2740d8;--soft:#e9edff;--green:#0f7a3d}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--bg2:#1a1d24;--card:#171a21;--ink:#eceef3;--muted:#9ba0ac;--rule:#2a2e38;--blue:#8ea0ff;--soft:#1e2540;--green:#62d18f}}
+/* ===== Warna: satu aksen (biru aplikasi), sisanya netral. Tanpa gradasi, tanpa kuning, bayangan tipis ===== */
+:root{--hi:#e9edff;--hi-ink:#1b2a8f;--accent:#2740d8;--accent-h:#1f33b3;--deep:#14171d}
+@media(prefers-color-scheme:dark){:root{--hi:#1e2540;--hi-ink:#b9c4ff;--accent:#5a72f0;--accent-h:#6f84f5;--deep:#0a0c10}}
+.btn.pri,.dock{background:var(--accent);border-color:var(--accent);color:#fff;background-image:none}
+.btn.pri:hover{background:var(--accent-h);border-color:var(--accent-h);filter:none}
+.btn{border-color:var(--rule);}
+.btn:not(.pri){border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+.final{background:var(--deep);background-image:none;box-shadow:none;color:#f4f5f8}
+.final .btn{background:#fff;color:#14171d;border-color:#fff}.final .btn.gh{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.final h2 em{color:rgba(255,255,255,.55)}
+.mk-lux{background:var(--bg2)!important;background-image:none!important;color:var(--ink)}
+.dh{background:var(--deep)!important;background-image:none!important}
+.mk-prog{background:var(--card)!important}.mk-prog i{background:var(--accent)!important;background-image:none!important}
+.pg i,.pgb i{background:var(--accent)}
+.hlw{background-image:linear-gradient(color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--accent) 20%,transparent))!important}
+.code{background:var(--hi);color:var(--hi-ink);font-weight:600}
+.hero{background:none!important}
+em{color:inherit}.hero>.wrap h1 em,.hd h2 em{color:var(--muted)}
+.eye,.vh,.brand small,.arr,.wa-arr,summary::after{color:var(--muted)}
+.tag{background:var(--bg2);color:var(--ink2)}
+/* bayangan tipis dan seragam */
+.nota,.vis,.dash,.mk,.mk-gain,.wa,.sgc,.flow .fs,.path.new,.cmp .yes,.role,.gal .ph{box-shadow:0 1px 2px rgba(20,23,29,.06),0 12px 28px -18px rgba(20,23,29,.22)!important}
+.role{border:1px solid var(--rule)}.path.new{border-color:var(--accent)}
+.nota{border-radius:14px}
+@media(prefers-color-scheme:dark){.nota,.vis,.dash,.mk,.mk-gain,.wa,.sgc,.flow .fs,.path.new,.cmp .yes,.role,.gal .ph{box-shadow:none!important;border:1px solid var(--rule)}}
+.stamp{color:var(--green);border-color:var(--green)}
+.no li::before{background:color-mix(in srgb,#c0392b 12%,transparent)}
+.yes li::before,.in .ck:not(.no) .box,.sgk .box{background:var(--accent);border-color:var(--accent)}
+.fs.in .dot{background:var(--accent)}
+.mk-gain b{color:var(--ink)}
+.mk-lux .mk-h,.hero .mk-h{color:var(--ink)!important;opacity:1!important}.mk-lux .mk-top,.mk-lux .mk-chip{color:var(--muted);border-color:var(--rule)}
+@media(prefers-color-scheme:dark){.btn.pri,.dock,.dock a{color:#0c1230}.btn.pri{background:#8ea0ff;border-color:#8ea0ff}.btn.pri:hover{background:#a3b1ff;border-color:#a3b1ff}.dock{background:#8ea0ff;border-color:#8ea0ff}}
 </style>
 </head>
 <body>
