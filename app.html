@@ -2885,7 +2885,7 @@ async function loadPub(quiet){
     if(APP.pubOn&&!wasOn)poll(true,['items']);
     if(UI.tab==='bayar'&&PB.for)loadOrders(true);
     softRender();
-  }catch(e){if(!isNet(e)){APP.noOrd=true;APP.pubOn=false}}
+  }catch(e){if(!isNet(e)){APP.noOrd=true;APP.pubOn=false;APP.noOrdMsg=String(e&&(e.message||e.code)||'').slice(0,160)}}
 }
 async function loadNotes(force){
   if(!sb||!curTrip()||APP.noNotes||!(APP.pubOn||S.role==='pembeli'))return;
@@ -2992,7 +2992,7 @@ function ipRow(i){
 }
 function modalPub(C){
   var own=S.role==='owner',t=C.t;
-  if(APP.noOrd)return sheet('Pesan mandiri','<div class="sheet-bd"><p>Fitur ini belum dipasang di database. Jalankan <b>database/tambahan-pesan-mandiri.sql</b> di Supabase (SQL Editor) satu kali, lalu muat ulang aplikasi.</p></div><div class="sheet-ft"><button class="btn primary" data-act="modal-close">Mengerti</button></div>');
+  if(APP.noOrd)return sheet('Pesan mandiri','<div class="sheet-bd"><p>Fitur ini belum dipasang di database. Jalankan <b>database/tambahan-pesan-mandiri.sql</b> di Supabase (SQL Editor) satu kali, lalu muat ulang aplikasi.</p>'+(APP.noOrdMsg?'<p class="small muted" style="margin-top:10px">Kendala dari server: '+esc(APP.noOrdMsg)+'</p>':'')+'</div><div class="sheet-ft"><button class="btn primary" data-act="modal-close">Mengerti</button></div>');
   var pi=pubInfo()||{},link=pi.code?pubBase()+pi.code:'',X=APP.shopX||{};
   var h='<div class="sheet-bd"><div class="stack"><div class="label">Pemesanan untuk '+esc(t.nama)+'</div><p class="small muted" style="margin:0">'+(pi.open?'Sedang dibuka. Pembeli bisa memilih barang, memesan, lalu bayar lewat QRIS.':'Masih ditutup. Buka kalau barang sudah siap dipesan.')+'</p>';
   if(link)h+='<label class="field"><span>Tautan pesan</span><input readonly id="pub-link" value="'+esc(link)+'"></label><div class="grid2"><button class="btn" data-pub="copy">Salin tautan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Pesan barang '+(APP.shop.name||'')+' ('+t.nama+') lewat tautan ini: '+link)+'">'+ico('wa')+'Bagikan ke WA</a></div>';

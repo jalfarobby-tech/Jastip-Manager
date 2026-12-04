@@ -281,6 +281,13 @@ create policy item_publik_all on item_publik for all
   using ((select has_role(shop_id, array['owner','pencatat']::member_role[])))
   with check ((select has_role(shop_id, array['owner','pencatat']::member_role[])));
 
+-- Hak akses tabel untuk tim toko yang login (RLS tetap yang menentukan siapa boleh apa).
+-- Tabel baru tidak otomatis mendapat hak ini di proyek ini, jadi diberikan di sini.
+grant select on orders, order_items to authenticated;
+grant delete on orders to authenticated;
+grant select, insert, update, delete on item_publik to authenticated;
+grant execute on all functions in schema public to authenticated;
+
 -- Pengunjung tidak boleh menyentuh tabel sama sekali (RLS sudah menolak, ini lapisan kedua)
 revoke all on orders, order_items, item_publik from anon;
 
