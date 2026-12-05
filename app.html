@@ -2872,8 +2872,10 @@ async function loadPub(quiet){
     var rs=await Promise.all([
       sb.from('trips').select('id,public_code,public_open').eq('shop_id',sid),
       sb.from('shops').select('qris_path,pesan_info').eq('id',sid).maybeSingle(),
-      sb.from('orders').select('status').eq('shop_id',sid).in('status',['menunggu_verifikasi','menunggu_bayar','ditolak']).limit(500)]);
-    rs.forEach(function(r){if(r.error)throw r.error});
+      sb.from('orders').select('status').eq('shop_id',sid).in('status',['menunggu_verifikasi','menunggu_bayar','ditolak']).limit(500),
+      sb.from('shops').select('profil').eq('id',sid).maybeSingle()]);
+    rs.slice(0,3).forEach(function(r){if(r.error)throw r.error});
+    APP.profil=(rs[3]&&!rs[3].error&&rs[3].data&&rs[3].data.profil)||{};
     var P={};rs[0].data.forEach(function(t){P[t.id]={code:t.public_code,open:!!t.public_open}});
     var rows=rs[2].data||[],n=rows.filter(function(r){return r.status==='menunggu_verifikasi'}).length;
     var any=Object.keys(P).some(function(k){return P[k].open});
@@ -2910,6 +2912,19 @@ async function loadOrders(quiet){
   }catch(e){PB.err=isNet(e)?'Belum tersambung ke server. Tekan Muat ulang.':idErr(e);if(!PB.ord)PB.ord=[]}
   if(UI.tab==='bayar')softRender();
 }
+async function loadRev(force){
+  if(!sb||!APP.shop||APP.noRev)return;
+  if(!force&&PB.rev&&Date.now()-(PB.revAt||0)<20000)return;PB.revAt=Date.now();
+  try{var r=await sb.from('ulasan').select('id,nama,rating,teks,status,created_at').eq('shop_id',APP.shop.id).order('created_at',{ascending:false}).limit(60);
+    if(r.error){if(/relation|schema cache|PGRST205|42P01/.test((r.error.code||'')+(r.error.message||'')))APP.noRev=true;return}
+    PB.rev=r.data||[];if(UI.tab==='bayar')softRender()}catch(e){}
+}
+function revCard(u){
+  var tone={menunggu:st('warn','Menunggu persetujuan'),tampil:st('ok','Tampil di toko'),sembunyi:st('mut','Disembunyikan')}[u.status]||'';
+  var stars='★★★★★'.slice(0,u.rating)+'☆☆☆☆☆'.slice(0,5-u.rating);
+  var b=u.status==='tampil'?'<button class="btn sm" data-pub="rev" data-id="'+u.id+'" data-v="sembunyi">Sembunyikan</button>':'<button class="btn sm'+(u.status==='menunggu'?' primary':'')+'" data-pub="rev" data-id="'+u.id+'" data-v="tampil">Tampilkan</button>'+(u.status==='menunggu'?'<button class="btn sm" data-pub="rev" data-id="'+u.id+'" data-v="sembunyi">Sembunyikan</button>':'');
+  return '<article class="ordc"><div class="oh"><div class="grow"><b>'+esc(u.nama)+'</b><div class="ot" aria-label="'+u.rating+' dari 5">'+stars+' · '+esc(ordWhen(u.created_at))+'</div></div></div>'+(u.teks?'<div class="small">'+esc(u.teks)+'</div>':'')+'<div class="ofoot">'+tone+b+'</div></article>';
+}
 function ordWhen(t){try{return new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function ordItems(o){return (o.order_items||[]).map(function(i){return esc(i.name)+(i.variant?' <span class="muted">('+esc(i.variant)+')</span>':'')+' ×'+i.qty}).join(' · ')}
 function ordCard(o){
@@ -2933,6 +2948,7 @@ function viewBayar(C){
   h+=pi&&pi.open?'<div class="banner" style="margin-bottom:12px"><span>Pemesanan <b>dibuka</b> untuk trip ini.</span><button class="btn sm" data-act="pub-open">Bagikan tautan</button></div>'
     :'<div class="banner" style="margin-bottom:12px"><span>Pemesanan mandiri belum dibuka untuk trip ini.</span><button class="btn sm" data-act="pub-open">Atur</button></div>';
   if(PB.err)h+='<p class="err" role="alert" style="margin-bottom:10px">'+esc(PB.err)+'</p>';
+  if(!APP.noRev)setTimeout(function(){loadRev()},0);
   if(PB.ord==null)return h+'<div class="empty">Memuat…</div></div>';
   var G={cek:[],tunggu:[],tolak:[],done:[]};
   PB.ord.forEach(function(o){(o.status==='menunggu_verifikasi'?G.cek:o.status==='menunggu_bayar'?G.tunggu:o.status==='ditolak'?G.tolak:G.done).push(o)});
@@ -2943,6 +2959,7 @@ function viewBayar(C){
     if(!G.cek.length)h+='<div class="empty" style="padding:18px 8px">Tidak ada pembayaran yang perlu dicek sekarang.</div>';
     h+=sec('Perlu dicek',G.cek,'Cek dulu mutasi rekening atau e-wallet, baru tandai lunas.')+sec('Belum bayar',G.tunggu)+sec('Bukti ditolak',G.tolak,'Menunggu pembeli kirim bukti yang baru.')+sec('Selesai di trip ini',G.done.slice(0,40));
   }
+  if(PB.rev&&PB.rev.length){var w=PB.rev.filter(function(u){return u.status==='menunggu'}),o2=PB.rev.filter(function(u){return u.status!=='menunggu'});h+='<h2 class="osec">Ulasan pembeli <span class="muted">('+PB.rev.length+')</span></h2><p class="small muted" style="margin:-4px 0 8px">Ulasan baru tampil di halaman toko hanya setelah kamu tekan Tampilkan.</p><div class="ogrid">'+w.concat(o2).map(revCard).join('')+'</div>'}
   return h+'</div>';
 }
 async function loadProof(p){
@@ -3002,6 +3019,14 @@ function modalPub(C){
     h+='<div class="stack"><div class="label">QRIS toko</div>'+(X.qris?'<img class="qrisimg" src="'+esc(PUBURL+X.qris)+'" alt="QRIS toko">':'<p class="small muted" style="margin:0">Belum ada. Pembeli tidak bisa membayar sebelum QRIS dipasang.</p>')+
       '<label class="btn" for="pub-qris">'+(X.qris?'Ganti gambar QRIS':'Unggah gambar QRIS')+'</label><input id="pub-qris" type="file" accept="image/*" hidden data-pub="qris"><small class="muted">Ukuran gambar dikecilkan otomatis. Pastikan QRIS masih bisa dipindai setelah diunggah.</small></div>'+
       '<div class="stack"><div class="label">Pesan untuk pembeli</div><label class="field"><textarea id="pub-info" rows="3" maxlength="400" placeholder="Contoh: Kontak admin 0812xxxx. PO tutup tanggal 20.">'+esc(X.info||'')+'</textarea></label><button class="btn" data-pub="info">Simpan pesan</button></div>';
+  }
+  if(own){var P=APP.profil||{};
+    function pf(k,l,ph,ml){return '<label class="field"><span>'+l+'</span><input data-prof="'+k+'" maxlength="'+ml+'" placeholder="'+ph+'" value="'+esc(P[k]||'')+'"></label>'}
+    h+='<div class="stack"><div class="label">Profil toko (tampil di halaman pembeli)</div><p class="small muted" style="margin:0">Isi yang benar saja. Semakin jelas, pembeli semakin percaya. Boleh dikosongkan.</p>'+
+      '<label class="field"><span>Cerita singkat tentang tokomu</span><textarea data-prof="tentang" rows="3" maxlength="300" placeholder="Contoh: Jastip dari Seoul dan Tokyo, belanja langsung di toko resmi.">'+esc(P.tentang||'')+'</textarea></label>'+
+      pf('kota','Kota','Contoh: Palembang',60)+pf('sejak','Berjualan sejak (tahun)','Contoh: 2022',4)+pf('wa','Nomor WA penjual','Contoh: 081234567890',20)+pf('ig','Instagram (tanpa @)','Contoh: tokoku.jastip',40)+
+      pf('qris_nama','Nama penerima di QRIS','Persis seperti muncul di aplikasi bank',60)+
+      '<button class="btn" data-pub="prof">Simpan profil</button></div>';
   }
   h+='<div class="stack"><div class="label">Foto dan kategori barang</div><p class="small muted" style="margin:0">Ketuk kotak foto untuk memilih foto. Foto dikecilkan otomatis di HP. Hilangkan centang Tampil kalau barang tidak mau ditawarkan.</p>';
   var cats={};Object.keys(PB.ip).forEach(function(k){if(PB.ip[k].category)cats[PB.ip[k].category]=1});
@@ -3091,6 +3116,9 @@ document.addEventListener('click',function(e){
   if(k==='copy'){var i=document.getElementById('pub-link');if(i)copy(i.value)}
   else if(k==='toggle')pubToggle();
   else if(k==='clean')pubClean();
+  else if(k==='rev'){var v2=el.dataset.v,id2=el.dataset.id;sb.from('ulasan').update({status:v2}).eq('id',id2).then(function(r){if(r.error){toast('Belum tersimpan');return}var u=(PB.rev||[]).find(function(x){return x.id===id2});if(u)u.status=v2;toast(v2==='tampil'?'Ulasan tampil di halaman toko':'Ulasan disembunyikan');render()})}
+  else if(k==='prof'){var P2={};document.querySelectorAll('[data-prof]').forEach(function(f){var v=f.value.trim();if(f.dataset.prof==='sejak')v=v.replace(/\D/g,'').slice(0,4);if(f.dataset.prof==='wa'){v=v.replace(/\D/g,'');if(v.charAt(0)==='0')v='62'+v.slice(1)}if(f.dataset.prof==='ig')v=v.replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'');if(v)P2[f.dataset.prof]=v});
+    sb.from('shops').update({profil:P2}).eq('id',APP.shop.id).then(function(r){if(r.error){toast(/profil/.test(r.error.message||'')?'Jalankan SQL terbaru dulu di Supabase':'Belum tersimpan');return}APP.profil=P2;toast('Profil tersimpan');render()})}
   else if(k==='info'){var v=(document.getElementById('pub-info')||{}).value||'';sb.from('shops').update({pesan_info:v.trim()||null}).eq('id',APP.shop.id).then(function(r){if(r.error)toast('Belum tersimpan');else{APP.shopX=Object.assign({},APP.shopX,{info:v.trim()});toast('Pesan tersimpan')}})}
 });
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='ord-rtext'&&UI.modal&&UI.modal.type==='ord'){UI.modal.rt=t.value;UI.modal.r=null}});

@@ -132,6 +132,39 @@ input[type=search]{background:var(--sunken);border-color:transparent;padding-lef
 .zoom{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px}
 .zoom img{max-width:100%;max-height:86vh;border-radius:12px;background:#fff}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* kepercayaan: profil toko, alur, ulasan */
+.top .mark{flex:none;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;font-size:1.15rem}
+.hero{display:flex;flex-direction:column;gap:6px}
+.hero .eyebrow{font-size:.88rem;color:var(--muted);font-weight:600}
+.about{color:var(--ink);max-width:46em;white-space:pre-line}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0;border-block:1px solid var(--rule)}
+.facts>div{padding:12px 16px 12px 0}
+.facts dt{font-size:.8rem;color:var(--muted);font-weight:600}
+.facts dd{margin:2px 0 0;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;line-height:1.3}
+.stars{display:inline-flex;gap:2px;vertical-align:-3px}
+.stars svg{width:17px;height:17px;stroke:var(--amber);stroke-width:1.6;fill:none}
+.stars svg.on{fill:var(--amber)}
+.contact{display:flex;flex-wrap:wrap;gap:10px}
+.safe{border:1px solid var(--rule);border-radius:14px;padding:0 14px}
+.safe summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;list-style:none;justify-content:space-between;gap:12px}
+.safe summary::-webkit-details-marker{display:none}
+.safe summary::after{content:"+";font-size:1.4rem;font-weight:500;color:var(--muted)}
+.safe[open] summary::after{content:"–"}
+.safe .body{padding:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.rev{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rev blockquote{margin:0;border:1px solid var(--rule);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.rev blockquote p{margin:0}.rev cite{font-style:normal;font-size:.88rem;color:var(--muted)}
+.flowbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;padding:0;margin:0}
+.flowbar li{border-top:4px solid var(--rule);padding-top:7px;font-size:.78rem;line-height:1.25;color:var(--muted);font-weight:600}
+.flowbar li.done{border-color:var(--green);color:var(--ink)}.flowbar li.now{border-color:var(--blue);color:var(--ink)}.flowbar li.bad{border-color:var(--red);color:var(--red)}
+.callout{border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.callout .nm2{font-family:var(--f-mono);font-weight:700;font-size:1.05rem;letter-spacing:.02em;word-break:break-word}
+.starpick{display:flex;gap:6px}
+.starpick button{min-width:48px;min-height:48px;border:1.5px solid var(--rule-strong);border-radius:12px;background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--amber)}
+.starpick button svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.6;fill:none}
+.starpick button.on svg{fill:currentColor}
+.foot{font-size:.85rem;color:var(--muted);text-align:center;padding:8px 0 0}
 </style>
 </head>
 <body>
@@ -149,6 +182,8 @@ var ICO={
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
   back:'<path d="M15 5l-7 7 7 7"/>', dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>',
+  wa:'<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/>',
   cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
 };
 function ico(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg>'}
@@ -228,26 +263,54 @@ async function init(){
 }
 
 /* ---------- tampilan ---------- */
+function stars(n){var s='';for(var i=1;i<=5;i++)s+='<svg viewBox="0 0 24 24" aria-hidden="true" class="'+(i<=Math.round(n)?'on':'')+'">'+ICO.star+'</svg>';return '<span class="stars" role="img" aria-label="'+String(n).replace('.',',')+' dari 5 bintang">'+s+'</span>'}
+function waLink(num,txt){return 'https://wa.me/'+String(num).replace(/\D/g,'')+(txt?'?text='+encodeURIComponent(txt):'')}
+function initial(s){return esc((s||'?').trim().charAt(0).toUpperCase())}
 function header(back){
   var d=ST.data;
   return '<header class="top"><div class="in">'+(back?'<button class="bk" data-a="back" aria-label="Kembali">'+ico('back')+'</button>':'')+
-    '<div><b>'+esc(d?d.toko:'Pesan barang')+'</b><small>'+esc(d?d.trip:'')+(d&&d.deadline?' · pesan sampai '+fmtDate(d.deadline):'')+'</small></div></div></header>';
+    '<span class="mark" aria-hidden="true">'+initial(d&&d.toko)+'</span><div><b>'+esc(d?d.toko:'Pesan barang')+'</b><small>'+esc(d?d.trip:'')+(d&&d.deadline?' · pesan sampai '+fmtDate(d.deadline):'')+'</small></div></div></header>';
 }
 function fmtDate(s){try{return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long'})}catch(e){return s}}
 function fmtTime(s){try{return new Date(s).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function stLabel(s){return {menunggu_bayar:'Menunggu pembayaran',menunggu_verifikasi:'Menunggu dicek penjual',lunas:'Lunas',ditolak:'Bukti perlu diperbaiki',kedaluwarsa:'Waktu bayar habis',batal:'Dibatalkan'}[s]||s}
 
+function profilBlock(d){
+  var p=d.profil||{},meta=[];
+  if(p.kota)meta.push(esc(p.kota));if(p.sejak)meta.push('sejak '+esc(p.sejak));
+  var h='<section class="hero"><div class="eyebrow">'+esc(d.toko)+(meta.length?' · '+meta.join(' · '):'')+'</div><h1>'+esc(d.trip)+'</h1>'+(d.deadline?'<div class="muted small">Pesan sampai '+esc(fmtDate(d.deadline))+'</div>':'')+'</section>';
+  if(p.tentang)h+='<p class="about">'+esc(p.tentang)+'</p>';
+  var f=[];
+  if(d.selesai>=5)f.push(['Pesanan selesai',String(d.selesai).replace(/\B(?=(\d{3})+(?!\d))/g,'.')]);
+  if(d.jml_ulasan>0)f.push(['Penilaian pembeli',stars(d.rating)+' '+String(d.rating).replace('.',',')+'<span class="muted small" style="font-weight:500;display:block">dari '+d.jml_ulasan+' ulasan</span>']);
+  f.push(['Pembayaran','Dicek oleh penjual']);
+  h+='<dl class="facts">'+f.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl>';
+  var c='';
+  if(p.wa)c+='<a class="btn sm" target="_blank" rel="noopener" href="'+esc(waLink(p.wa,'Halo, saya mau tanya soal pesanan di '+d.trip))+'">'+ico('wa')+'Chat penjual</a>';
+  if(p.ig)c+='<a class="btn sm" target="_blank" rel="noopener" href="https://instagram.com/'+esc(p.ig)+'">Instagram @'+esc(p.ig)+'</a>';
+  if(c)h+='<div class="contact">'+c+'</div>';
+  h+='<details class="safe"><summary>Bagaimana cara pesan dan bayarnya?</summary><div class="body"><ol class="steps small"><li>Pilih barang dan jumlahnya, lalu isi data pengiriman.</li><li>Kamu langsung mendapat kode pesanan dan tagihan lengkap.</li><li>Bayar penuh lewat QRIS toko, lalu kirim bukti bayar di halaman ini.</li><li>Penjual mengecek pembayaranmu. Setelah lunas, barangmu dibelikan.</li></ol>'+
+    '<p class="small muted">Uangmu masuk langsung ke penjual, tidak lewat pihak ketiga. Status pesanan bisa kamu cek kapan saja dengan kode pesananmu.'+(p.qris_nama?' Nama penerima QRIS yang benar: <b>'+esc(p.qris_nama)+'</b>.':'')+'</p></div></details>';
+  return h;
+}
+function reviewsBlock(d){
+  if(!d.ulasan||!d.ulasan.length)return '';
+  return '<section class="stack"><h2>Kata pembeli</h2><div class="rev">'+d.ulasan.map(function(u){return '<blockquote>'+stars(u.rating)+(u.teks?'<p>'+esc(u.teks)+'</p>':'')+'<cite>'+esc(u.nama)+' · '+esc(fmtShort(u.tgl))+'</cite></blockquote>'}).join('')+'</div></section>';
+}
+function fmtShort(s){try{return new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
 function viewCatalog(){
   var d=ST.data,cats=[],seen={};
   d.items.forEach(function(i){if(i.kat&&!seen[i.kat]){seen[i.kat]=1;cats.push(i.kat)}});
   var h=header(false)+'<div class="wrap stack">';
   if(ST.saved)h+='<div class="banner"><div><b>Pesanan '+esc(ST.saved.code)+'</b><span>'+esc(stLabel(ST.saved.status))+' · '+rp(ST.saved.total)+'</span></div><button class="btn sm" data-a="open-saved">Lihat</button></div>';
   if(!ST.saved)h+='<div class="small muted">Sudah pernah pesan? <button class="linkbtn" data-a="find">Cek pesananmu</button></div>';
+  h+=profilBlock(d);
   if(d.info)h+='<div class="note">'+esc(d.info)+'</div>';
   h+='<div class="sbox">'+ico('search')+'<input id="q" type="search" placeholder="Cari barang" autocomplete="off" aria-label="Cari barang" value="'+esc(ST.q)+'"></div>';
   if(cats.length)h+='<div class="chips" role="group" aria-label="Kategori"><button class="chip" data-a="cat" data-c="" aria-pressed="'+(!ST.cat)+'">Semua</button>'+cats.map(function(c){return '<button class="chip" data-a="cat" data-c="'+esc(c)+'" aria-pressed="'+(ST.cat===c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
   if(!d.items.length)h+='<div class="state"><h2>Belum ada barang</h2><p>Penjual belum menambahkan barang untuk dipesan. Coba lagi nanti.</p></div>';
   else h+='<div class="grid" id="grid">'+d.items.map(card).join('')+'</div><p id="none" class="state muted" hidden>Barang yang kamu cari tidak ada.</p>';
+  h+=reviewsBlock(d)+'<p class="foot">Pembayaran langsung ke penjual lewat QRIS. Halaman ini hanya untuk memesan dan mengecek pesananmu.</p>';
   h+='</div><div class="bar" id="bar" hidden><div class="in"><div class="sum"><b id="bt"></b><span id="bn"></span></div><button class="btn primary" data-a="checkout">Lanjut pesan</button></div></div>';
   return h;
 }
@@ -302,16 +365,29 @@ function ckList(){
     '<div class="tot"><span>Total</span><span>'+rp(t.total)+'</span></div>';
 }
 
+function reviewPanel(o){
+  var u=o.ulasan;
+  if(u)return '<div class="panel stack"><h2>Ulasanmu</h2><div>'+stars(u.rating)+'</div><p class="small muted">'+(u.status==='tampil'?'Ulasanmu sudah tampil di halaman toko. Terima kasih!':u.status==='sembunyi'?'Terima kasih sudah memberi ulasan.':'Terima kasih! Ulasanmu akan tampil setelah disetujui penjual.')+'</p></div>';
+  var n=ST.rate||0;
+  return '<div class="panel stack"><h2>Bagaimana belanjamu?</h2><p class="small muted">Ulasanmu membantu pembeli lain. Hanya pembeli yang sudah lunas yang bisa menulis, dan tampil setelah disetujui penjual.</p>'+
+    '<div class="starpick" role="radiogroup" aria-label="Penilaian">'+[1,2,3,4,5].map(function(i){return '<button class="'+(i<=n?'on':'')+'" role="radio" aria-checked="'+(i===n)+'" aria-label="'+i+' bintang" data-a="rate" data-n="'+i+'">'+ico('star')+'</button>'}).join('')+'</div>'+
+    '<label class="field"><span>Tulis singkat (boleh kosong)</span><textarea id="rtext" maxlength="240" placeholder="Contoh: barang sampai rapi, penjual ramah">'+esc(ST.rtext||'')+'</textarea><small>Tanpa tautan atau akun media sosial.</small></label>'+
+    '<p class="err" id="rerr" role="alert"'+(ST.err?'':' hidden')+'>'+esc(ST.err)+'</p>'+
+    '<button class="btn primary block" data-a="send-review"'+(!n||ST.busy?' disabled':'')+'>'+(ST.busy?'Mengirim…':'Kirim ulasan')+'</button></div>';
+}
 function viewOrder(){
   var o=ST.order,d=ST.data||{},h=header(true);
   var items=(o.items||[]).map(function(i){return '<div class="row small"><span>'+esc(i.nama)+(i.varian?' <span class="muted">('+esc(i.varian)+')</span>':'')+' × '+i.qty+'</span><b class="num">'+rp(i.harga*i.qty)+'</b></div>'}).join('');
   var sum='<div class="panel stack"><div class="codebox"><div class="small muted">Kode pesanan</div><span class="code">'+esc(o.code)+'</span></div>'+
     '<div class="stack" style="gap:6px">'+items+'<div class="tot"><span>Total</span><span>'+rp(o.total)+'</span></div></div></div>';
   var b='<div class="wrap stack">';
+  var pr=o.profil||{},FS={menunggu_bayar:[2,1],menunggu_verifikasi:[3,2],ditolak:[2,1],lunas:[5,4]}[o.status];
+  if(FS){var lb=['Dipesan','Dibayar','Dicek penjual','Lunas'];b+='<ol class="flowbar" aria-label="Tahap pesanan">'+lb.map(function(t,ix){var c=ix<FS[1]?'done':ix===FS[1]?(o.status==='ditolak'?'bad':'now'):'';if(o.status==='lunas')c='done';return '<li class="'+c+'">'+t+'</li>'}).join('')+'</ol>'}
   if(o.status==='menunggu_bayar'){
     var qr=o.qris?PUB+o.qris:'';
     b+='<h1>Bayar sekarang</h1>'+sum+
     '<div class="panel stack"><div style="text-align:center"><div class="small muted">Bayar tepat</div><div class="big">'+rp(o.total)+'</div><button class="btn sm text" data-a="copy-total">'+ico('copy')+'Salin nominal</button></div>'+
+    (pr.qris_nama?'<div class="callout"><span class="small muted">Nama penerima yang harus muncul di aplikasi bankmu</span><span class="nm2">'+esc(pr.qris_nama)+'</span><span class="small muted">Kalau namanya berbeda, jangan lanjut bayar dan hubungi penjual.</span></div>':'')+
     (qr?'<img class="qris" src="'+esc(qr)+'" alt="QRIS pembayaran '+esc(o.toko)+'" width="320" height="320"><div style="text-align:center"><button class="btn sm" data-a="dl-qris">'+ico('dl')+'Download QRIS</button><p class="small muted" style="margin-top:6px">Kalau tombol tidak jalan: tekan lama gambar QRIS, lalu pilih Simpan gambar.</p></div>'
       :'<p class="note">QRIS toko ini belum dipasang. Hubungi penjual untuk cara bayarnya, lalu tetap unggah bukti di bawah.</p>')+
     '<ol class="steps small"><li>Buka aplikasi bank atau e-wallet, pilih bayar QRIS, lalu pindai atau unggah gambar QRIS.</li><li>Isi nominal <b>persis '+rp(o.total)+'</b>.</li><li>Screenshot bukti berhasil bayar, lalu kirim di bawah ini.</li></ol>'+
@@ -327,7 +403,7 @@ function viewOrder(){
     b+='<div class="state"><h1>Bukti bayar diterima</h1><p>Penjual sedang mengecek pembayaranmu. Biasanya tidak lama. Halaman ini diperbarui sendiri, dan kamu juga bisa menutupnya lalu kembali lewat tautan yang sama.</p><button class="btn" data-a="refresh">Cek status sekarang</button></div>'+sum;
   }else if(o.status==='lunas'){
     b+='<div class="state"><span class="stamp">LUNAS</span><h1>Pembayaran diterima</h1><p>Terima kasih, '+esc(o.nama)+'. Pesananmu sudah masuk daftar belanja. Penjual akan mengabari lewat WhatsApp saat barang siap.</p></div>'+sum+
-    '<div style="text-align:center"><button class="btn" data-a="new-order">Pesan lagi</button></div>';
+    reviewPanel(o)+'<div style="text-align:center"><button class="btn" data-a="new-order">Pesan lagi</button></div>';
   }else if(o.status==='ditolak'){
     b+='<div class="state"><h1>Bukti bayar belum sesuai</h1><p><b>'+esc(o.alasan||'Penjual belum bisa mencocokkan pembayaranmu.')+'</b></p><p>Cek lagi nominalnya, lalu kirim bukti yang baru.</p><button class="btn primary" data-a="retry-proof"'+(ST.busy?' disabled':'')+'>Kirim bukti baru</button><button class="linkbtn" data-a="cancel-order">Batalkan pesanan</button></div>'+sum;
   }else{
@@ -403,6 +479,12 @@ async function doFind(){
     if(ok){go('order');startPoll()}else draw();
   }catch(e){ST.busy=false;ST.err=e.message;draw()}
 }
+async function sendReview(){
+  var o=ST.order;if(!o||!ST.rate||ST.busy)return;var tx=$('#rtext');if(tx)ST.rtext=tx.value;
+  ST.busy=true;ST.err='';draw();
+  try{await api('kirim_ulasan',{p_code:o.code,p_secret:o.secret,p_rating:ST.rate,p_teks:ST.rtext||''});ST.busy=false;ST.rate=0;ST.rtext='';await refresh(true);if(ST.order&&!ST.order.ulasan)ST.order.ulasan={rating:5,status:'menunggu'};draw();toast('Terima kasih atas ulasanmu')}
+  catch(e){ST.busy=false;ST.err=e.message;draw()}
+}
 async function loadOrder(o){
   try{var s=await api('status_pesanan',{p_code:o.code,p_secret:o.secret});
     if(!s||!s.ada){store('jm_o_'+TRIP,null);ST.saved=null;toast('Pesanan tidak ditemukan');return}
@@ -468,6 +550,8 @@ document.addEventListener('click',function(ev){
   else if(a==='dl-qris')dlQris();
   else if(a==='copy-total'){var t=String(Math.round(ST.order.total));try{navigator.clipboard.writeText(t).then(function(){toast('Nominal disalin: '+t)},function(){toast('Nominal: '+t)})}catch(e){toast('Nominal: '+t)}}
   else if(a==='new-order'){store('jm_o_'+TRIP,null);ST.saved=null;ST.order=null;go('catalog')}
+  else if(a==='rate'){ST.rate=+b.dataset.n;var tx=$('#rtext');if(tx)ST.rtext=tx.value;draw();var t2=$('#rtext');if(t2)t2.focus({preventScroll:true})}
+  else if(a==='send-review')sendReview();
   else if(a==='find'){ST.back=window.scrollY;go('find')}
   else if(a==='do-find')doFind();
   else if(a==='reload')location.reload();
@@ -481,6 +565,7 @@ document.addEventListener('submit',function(ev){ev.preventDefault();if(ev.target
 document.addEventListener('input',function(ev){
   var t=ev.target;
   if(t.id==='q'){ST.q=t.value;applyFilter()}
+  else if(t.id==='rtext'){ST.rtext=t.value}
   else if(t.dataset&&t.dataset.v){if(ST.cart[t.dataset.v]){ST.cart[t.dataset.v].varian=t.value;saveCart()}}
 });
 document.addEventListener('change',function(ev){
