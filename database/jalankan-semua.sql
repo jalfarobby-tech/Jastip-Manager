@@ -745,5 +745,32 @@ begin
   end if;
 end $$;
 
+
+-- ============================================================
+-- 8) Pemakaian penyimpanan + indeks rapi (batas paket gratis)
+-- ============================================================
+create index if not exists orders_customer_idx on orders (customer_id);
+create index if not exists orders_verified_by_idx on orders (verified_by);
+do $$ begin
+  if to_regclass('public.item_purchases') is not null then
+    execute 'create index if not exists item_purchases_buyer_idx on item_purchases (buyer_id)';
+  end if;
+  if to_regclass('public.order_lines_customer_idx') is not null and to_regclass('public.order_lines_customer_id_idx') is not null then
+    execute 'drop index public.order_lines_customer_idx';
+  end if;
+end $$;
+
+create or replace function pemakaian_toko(p_shop uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not has_role(p_shop, array['owner']::member_role[]) then raise exception 'Hanya pemilik'; end if;
+  return jsonb_build_object(
+    'db', pg_database_size(current_database()),
+    'file', coalesce((select sum((metadata->>'size')::bigint) from storage.objects), 0),
+    'jml_file', (select count(*) from storage.objects));
+end $$;
+revoke all on function pemakaian_toko(uuid) from public, anon;
+grant execute on function pemakaian_toko(uuid) to authenticated;
+
 analyze orders; analyze order_items;
 notify pgrst, 'reload schema';

@@ -1543,6 +1543,8 @@ async function exportCadangan(onlyTrip){
     fetchAll('payments','id,trip_id,customer_id,amount,note,paid_at','id',byShop),
     tryCols('deliveries','id,trip_id,customer_id,status,resi','ongkir','id',byShop).catch(function(){return []})
   ]);
+  var ordRows=[];
+  if(!APP.noOrd){try{var qo=sb.from('orders').select('code,trip_id,name,phone,method,address,note,total,status,created_at,verified_at,order_items(name,qty,unit_price,variant)').eq('shop_id',sid).order('created_at',{ascending:true}).limit(5000);if(onlyTrip)qo=qo.eq('trip_id',onlyTrip);ordRows=must(await qo).data||[]}catch(e){ordRows=[]}}
   var pur={};
   var ids=R[3].filter(function(i){return i.status==='dibeli'}).map(function(i){return i.id});
   var rs=await Promise.all(chunk(ids,120).map(function(part){return sb.from('item_purchases').select('item_id,actual_price').in('item_id',part)}));
@@ -1593,6 +1595,9 @@ async function exportCadangan(onlyTrip){
   sheet('Pembayaran',[['Trip',24],['Pelanggan',22],['Tanggal',18],['Jumlah (Rp)',15],['Catatan',30]],rowsPay,[4]).getColumn(3).numFmt='dd/mm/yyyy hh:mm';
   sheet('Barang',[['Trip',24],['Kode',10],['Nama',32],['Toko / lantai',24],['Harga beli (mata uang trip)',22],['Mata uang',10],['Harga jual (Rp)',15],['Stok maks',10],['Status',14],['Jumlah dibeli',13],['Harga aktual',13]],rowsItem,[5,7,11]);
   sheet('Pelanggan',[['Nama',26],['WhatsApp',18]],rowsCust);
+  if(ordRows.length){var ST2={lunas:'Lunas',batal:'Batal',ditolak:'Bukti ditolak',menunggu_bayar:'Belum bayar',menunggu_verifikasi:'Perlu dicek'};
+    sheet('Pesan mandiri',[['Kode',13],['Trip',24],['Pembeli',22],['WhatsApp',16],['Barang',46],['Total (Rp)',15],['Status',16],['Cara terima',12],['Alamat',34],['Dibuat',18],['Lunas pada',18]],
+      ordRows.map(function(o){return [o.code,tname[o.trip_id]||'',o.name,o.phone,(o.order_items||[]).map(function(i){return i.name+(i.variant?' ('+i.variant+')':'')+' x'+i.qty}).join('; '),+o.total,ST2[o.status]||o.status,o.method==='kirim'?'Kirim':'Ambil',o.address||'',new Date(o.created_at),o.verified_at?new Date(o.verified_at):'']}),[6]);}
   var buf=await wb.xlsx.writeBuffer();
   var d=new Date(),pad=function(n){return String(n).padStart(2,'0')};
   var slug=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
@@ -2480,6 +2485,20 @@ function modalArchive(){
     '<div class="label">Langkah 2</div><p class="small muted" style="margin:0">Setelah berkas tersimpan di HP atau laptopmu, hapus trip ini. Semua barang, pesanan, pembayaran, dan pengiriman trip ini ikut terhapus dan tidak bisa dikembalikan.</p>'+
     '<button class="btn danger block" data-act="trip-del"'+(dl?'':' disabled')+'>'+(armed('trip-del')?'Yakin hapus trip?':'Hapus trip ini')+'</button></div>')
 }
+async function loadUsage(){
+  if(!sb||!APP.shop||S.role!=='owner'||APP.noUse)return;
+  try{var r=await sb.rpc('pemakaian_toko',{p_shop:APP.shop.id});
+    if(r.error){if(/PGRST202|schema cache|does not exist/.test((r.error.code||'')+(r.error.message||'')))APP.noUse=true;return}
+    APP.usage=r.data;if(UI.modal&&UI.modal.type==='settings')render()}catch(e){}
+}
+function mb(n){n=+n||0;return n>=1073741824?(n/1073741824).toFixed(2).replace('.',',')+' GB':n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function usageBox(){
+  var u=APP.usage;if(!u)return '<div class="stack"><div class="label">Pemakaian penyimpanan</div><p class="small muted" style="margin:0">'+(APP.noUse?'Jalankan SQL terbaru di Supabase untuk melihat pemakaian.':'Memuat…')+'</p></div>';
+  function bar(l,v,max){var p=Math.min(100,v/max*100),c=p>=90?'var(--red)':p>=70?'var(--amber)':'var(--green)';return '<div><div class="row" style="min-height:0;padding:0;border:0"><span class="grow small">'+l+'</span><b class="small num">'+mb(v)+' dari '+mb(max)+'</b></div><div style="height:8px;border-radius:6px;background:var(--rule);overflow:hidden;margin-top:4px"><div style="height:100%;width:'+Math.max(p,1).toFixed(1)+'%;background:'+c+'"></div></div></div>'}
+  var dbP=u.db/524288000,fP=u.file/1073741824,w=Math.max(dbP,fP);
+  var msg=w>=.9?'Hampir penuh. Segera unduh arsip lalu hapus trip lama, dan hapus bukti bayar lama.':w>=.7?'Sudah lebih dari 70%. Rencanakan arsip trip yang sudah selesai.':'Masih sangat lega. Tidak perlu melakukan apa-apa.';
+  return '<div class="stack"><div class="label">Pemakaian penyimpanan</div>'+bar('Data (pesanan, pembayaran)',u.db,524288000)+bar('Foto ('+u.jml_file+' berkas)',u.file,1073741824)+'<p class="small muted" style="margin:0">'+msg+' Batas ini dari paket gratis Supabase.</p></div>';
+}
 function modalSettings(){
   var own=S.role==='owner',mem='';
   if(own){
@@ -2504,7 +2523,7 @@ function modalSettings(){
   var feeBox=_t?'<div class="stack"><div class="label">Fee jastip</div><p class="small muted" style="margin:0">Trip aktif: <b>'+esc(_t.nama)+'</b>. Fee <b>'+nf(_t.feePct||0)+'%</b>'+(+_t.feeFlat?' + Rp'+nf(_t.feeFlat)+' per barang':'')+', pembulatan Rp'+nf(_t.round||1)+'. Fee diatur per trip dan trip baru otomatis memakai fee terakhir.</p><button class="btn" data-act="trip-edit">Ubah fee trip ini</button></div>':'';
   var nameBox=own?'<div class="stack"><div class="label">Nama toko</div><label class="field"><span>Tampil di aplikasi</span><input id="shop-name" maxlength="60" value="'+esc(APP.shop.name||'')+'"></label><button class="btn" data-oa="shopname">Simpan nama toko</button></div>':'';
   var payBox=own?'<div class="stack"><div class="label">Info pembayaran</div><label class="field"><span>Rekening atau e-wallet</span><textarea id="pay-info" rows="3" placeholder="BCA 1234567890 a.n. Nama\nDANA 0812xxxxxxx">'+esc(APP.shop.pay||'')+'</textarea><small>Ikut tercantum di pesan WhatsApp kalau pelanggan masih punya sisa tagihan.</small></label><button class="btn" data-oa="payinfo">Simpan info pembayaran</button>'+(APP.noDeliv?'<p class="small" style="color:var(--amber)">Fitur status pengiriman belum aktif. Hubungi admin untuk mengaktifkannya.</p>':'')+'</div>':'';
-  return sheet('Pengaturan','<div class="sheet-bd">'+nameBox+feeBox+payBox+mem+histBox+backupBox+
+  return sheet('Pengaturan','<div class="sheet-bd">'+nameBox+feeBox+payBox+mem+histBox+(own?usageBox():'')+backupBox+
     '<div class="stack"><div class="label">Akun</div><div class="list"><div class="row" style="min-height:56px"><div class="grow"><div class="t">'+esc(APP.user.email)+'</div><div class="sub">'+esc(APP.shop.name)+' · '+ROLE_LABEL[S.role]+'</div></div><button class="btn sm" data-oa="logout">'+ico('logout')+'Keluar</button></div></div>'+
     '<button class="btn" data-oa="reload">Muat ulang data</button></div></div>'+
     '<div class="sheet-ft"><button class="btn primary" data-act="modal-close">Selesai</button></div>');
@@ -2601,7 +2620,7 @@ document.addEventListener('click',function(e){
     case 'dl-set':{var inp=document.getElementById(el.getAttribute('data-t')||'t-deadline'),d=+el.getAttribute('data-d');if(inp){if(!d)inp.value='';else{var b0=new Date();b0.setHours(0,0,0,0);if(inp.value){var c0=new Date(inp.value+'T00:00:00');if(c0>b0)b0=c0}b0.setDate(b0.getDate()+d);inp.value=b0.getFullYear()+'-'+('0'+(b0.getMonth()+1)).slice(-2)+'-'+('0'+b0.getDate()).slice(-2)}}break}
     case 'dl-ext':case 'eta-ext':{var tr=curTrip();if(!tr)break;var key=a==='dl-ext'?'deadline':'eta',b1=new Date();b1.setHours(0,0,0,0);if(tr[key]){var c1=new Date(tr[key]+'T00:00:00');if(c1>b1)b1=c1}b1.setDate(b1.getDate()+(+el.getAttribute('data-d')||7));tr[key]=b1.getFullYear()+'-'+('0'+(b1.getMonth()+1)).slice(-2)+'-'+('0'+b1.getDate()).slice(-2);save();render();toast((key==='deadline'?'Batas PO':'Perkiraan tiba')+' diundur ke '+b1.toLocaleDateString('id-ID',{day:'numeric',month:'long'}));break}
     case 'dl-clear':{var tr2=curTrip();if(tr2){tr2.deadline='';save();render();toast('Batas PO dihapus. Pesanan tetap diterima.')}break}
-    case 'settings':UI.modal={type:'settings'};render();if(S.role==='owner')loadMembers();break;
+    case 'settings':UI.modal={type:'settings'};render();if(S.role==='owner'){loadMembers();loadUsage()}break;
     case 'help':UI.modal={type:'help'};render();break;
     case 'bk-snooze':bkSet('snooze',Date.now()+7*864e5);render();toast('Diingatkan lagi 7 hari lagi');break;
     case 'hist-open':UI.modal={type:'riwayat'};UI.hist={state:'load',rows:[],n:100};render();loadHist();break;
@@ -2609,7 +2628,7 @@ document.addEventListener('click',function(e){
     case 'arch-open':UI.modal={type:'archive'};UI.arch=false;render();break;
     case 'help-go':UI.modal=null;goTab(el.dataset.tab);break;
     case 'modal-close':UI.modal=null;render();break;
-    case 'trip-del':arm('trip-del',function(){var t=curTrip();S.items=S.items.filter(function(x){return x.trip!==t.id});S.lines=S.lines.filter(function(x){return x.trip!==t.id});S.payments=S.payments.filter(function(x){return x.trip!==t.id});S.deliv=S.deliv.filter(function(x){return x.trip!==t.id});S.trips=S.trips.filter(function(x){return x.id!==t.id});save();UI.modal=null;toast('Trip dihapus');switchTrip(S.trips[0]&&S.trips[0].id)});break;
+    case 'trip-del':arm('trip-del',async function(){var t=curTrip();await purgeTripFiles(t.id);S.items=S.items.filter(function(x){return x.trip!==t.id});S.lines=S.lines.filter(function(x){return x.trip!==t.id});S.payments=S.payments.filter(function(x){return x.trip!==t.id});S.deliv=S.deliv.filter(function(x){return x.trip!==t.id});S.trips=S.trips.filter(function(x){return x.id!==t.id});save();UI.modal=null;toast('Trip dihapus');switchTrip(S.trips[0]&&S.trips[0].id)});break;
     case 'step':var inp=document.getElementById(el.dataset.target);if(inp){var mn=inp.min===''?0:+inp.min,v=(parseFloat(inp.value)||0)+(+el.dataset.d);inp.value=Math.max(mn,v);inp.dispatchEvent(new Event('input',{bubbles:true}))}break;
     case 'pmode':if(el.disabled)break;var pm=el.dataset.m,hm=document.getElementById('i-pmode'),fb=document.getElementById('fix-box');if(hm)hm.value=pm;if(fb)fb.hidden=pm!=='manual';el.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===el))});livePrice();if(pm==='manual'){var fi=document.getElementById('i-fix');if(fi)fi.focus()}break;
     case 'item-bulk':UI.modal={type:'item-bulk'};UI.focus='b-lines';render();break;
@@ -2888,6 +2907,19 @@ async function loadPub(quiet){
     if(UI.tab==='bayar'&&PB.for)loadOrders(true);
     softRender();
   }catch(e){if(!isNet(e)){APP.noOrd=true;APP.pubOn=false;APP.noOrdMsg=String(e&&(e.message||e.code)||'').slice(0,160)}}
+}
+async function purgeTripFiles(tid){
+  /* hapus foto bukti bayar dan foto barang milik trip ini, supaya tidak jadi sampah di penyimpanan */
+  if(!sb||APP.noOrd)return;
+  try{
+    var o=await sb.from('orders').select('proof_path').eq('trip_id',tid).eq('proof_deleted',false).not('proof_path','is',null).limit(2000);
+    var ps=(o.data||[]).map(function(x){return x.proof_path}).filter(Boolean);
+    for(var i=0;i<ps.length;i+=100)await sb.storage.from('bukti-bayar').remove(ps.slice(i,i+100));
+    var ids=S.items.filter(function(x){return x.trip===tid}).map(function(x){return x.id});
+    var ph=[];
+    for(var j=0;j<ids.length;j+=100){var r=await sb.from('item_publik').select('photo_path').in('item_id',ids.slice(j,j+100)).not('photo_path','is',null);(r.data||[]).forEach(function(x){ph.push(x.photo_path,thumbPath(x.photo_path))})}
+    for(var k=0;k<ph.length;k+=100)await sb.storage.from('publik').remove(ph.slice(k,k+100));
+  }catch(e){}
 }
 async function loadNotes(force){
   if(!sb||!curTrip()||APP.noNotes||!(APP.pubOn||S.role==='pembeli'))return;
