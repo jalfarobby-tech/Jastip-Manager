@@ -242,6 +242,7 @@ function viewCatalog(){
   d.items.forEach(function(i){if(i.kat&&!seen[i.kat]){seen[i.kat]=1;cats.push(i.kat)}});
   var h=header(false)+'<div class="wrap stack">';
   if(ST.saved)h+='<div class="banner"><div><b>Pesanan '+esc(ST.saved.code)+'</b><span>'+esc(stLabel(ST.saved.status))+' · '+rp(ST.saved.total)+'</span></div><button class="btn sm" data-a="open-saved">Lihat</button></div>';
+  if(!ST.saved)h+='<div class="small muted">Sudah pernah pesan? <button class="linkbtn" data-a="find">Cek pesananmu</button></div>';
   if(d.info)h+='<div class="note">'+esc(d.info)+'</div>';
   h+='<div class="sbox">'+ico('search')+'<input id="q" type="search" placeholder="Cari barang" autocomplete="off" aria-label="Cari barang" value="'+esc(ST.q)+'"></div>';
   if(cats.length)h+='<div class="chips" role="group" aria-label="Kategori"><button class="chip" data-a="cat" data-c="" aria-pressed="'+(!ST.cat)+'">Semua</button>'+cats.map(function(c){return '<button class="chip" data-a="cat" data-c="'+esc(c)+'" aria-pressed="'+(ST.cat===c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
@@ -314,6 +315,7 @@ function viewOrder(){
     (qr?'<img class="qris" src="'+esc(qr)+'" alt="QRIS pembayaran '+esc(o.toko)+'" width="320" height="320"><div style="text-align:center"><button class="btn sm" data-a="dl-qris">'+ico('dl')+'Download QRIS</button><p class="small muted" style="margin-top:6px">Kalau tombol tidak jalan: tekan lama gambar QRIS, lalu pilih Simpan gambar.</p></div>'
       :'<p class="note">QRIS toko ini belum dipasang. Hubungi penjual untuk cara bayarnya, lalu tetap unggah bukti di bawah.</p>')+
     '<ol class="steps small"><li>Buka aplikasi bank atau e-wallet, pilih bayar QRIS, lalu pindai atau unggah gambar QRIS.</li><li>Isi nominal <b>persis '+rp(o.total)+'</b>.</li><li>Screenshot bukti berhasil bayar, lalu kirim di bawah ini.</li></ol>'+
+    '<p class="small muted">Catat kode <b>'+esc(o.code)+'</b>. Kalau ganti HP, buka lagi pesananmu lewat "Cek pesananmu" dengan kode dan nomor WhatsApp yang sama.</p>'+
     (o.batas?'<p class="small muted">Bayar sebelum <b>'+esc(fmtTime(o.batas))+'</b>. Lewat dari itu, pesanan dibatalkan otomatis.</p>':'')+'</div>'+
     '<div class="panel stack"><h2>Kirim bukti bayar</h2>'+
     '<label class="btn block" for="pf">'+ico('cam')+(ST.file?'Ganti foto':'Pilih foto bukti bayar')+'</label><input id="pf" type="file" accept="image/*" hidden>'+
@@ -334,6 +336,13 @@ function viewOrder(){
   return h+b+'</div>';
 }
 
+function viewFind(){
+  return header(true)+'<div class="wrap stack"><h1>Cek pesananmu</h1><p class="muted">Masukkan kode pesanan dan nomor WhatsApp yang kamu pakai saat memesan. Berguna kalau kamu ganti HP atau data browser terhapus.</p>'+
+  '<form id="ff" class="stack" novalidate><label class="field"><span>Kode pesanan</span><input name="kode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="JM-XXXXXX" value="'+esc(ST.fk||'')+'"></label>'+
+  '<label class="field"><span>Nomor WhatsApp</span><input name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812 3456 7890" value="'+esc(ST.fw||(ST.form&&ST.form.wa)||'')+'"></label>'+
+  '<p class="err" id="fferr" role="alert"'+(ST.err?'':' hidden')+'>'+esc(ST.err)+'</p>'+
+  '<button class="btn primary block" type="submit" data-a="do-find"'+(ST.busy?' disabled':'')+'>'+(ST.busy?'Mencari…':'Cari pesanan')+'</button></form></div>';
+}
 function viewState(){
   var d=ST.data;
   if(ST.view==='load')return '<header class="top"><div class="in"><div><b>Memuat…</b></div></div></header><div class="wrap stack"><div class="skel" style="height:50px"></div><div class="grid"><div class="skel" style="height:230px"></div><div class="skel" style="height:230px"></div><div class="skel" style="height:230px"></div><div class="skel" style="height:230px"></div></div></div>';
@@ -343,7 +352,7 @@ function viewState(){
 
 function draw(){
   var app=$('#app'),y=window.scrollY,v=ST.view;
-  app.innerHTML=v==='catalog'?viewCatalog():v==='checkout'?viewCheckout():v==='order'?viewOrder():viewState();
+  app.innerHTML=v==='catalog'?viewCatalog():v==='checkout'?viewCheckout():v==='order'?viewOrder():v==='find'?viewFind():viewState();
   if(v==='catalog'){syncBar();applyFilter();window.scrollTo(0,ST.keepY!=null?ST.keepY:y);ST.keepY=null}
   else if(ST.top){window.scrollTo(0,0)}
   ST.top=false;
@@ -380,6 +389,19 @@ async function submitOrder(){
     var s=await api('status_pesanan',{p_code:r.code,p_secret:r.secret});
     ST.order=Object.assign({secret:r.secret},s);ST.saved=ST.order;ST.file=null;ST.busy=false;go('order');startPoll();
   }catch(e){ST.busy=false;ST.err=e.message;draw();var el=$('#ckerr');if(el)el.scrollIntoView({block:'center'})}
+}
+async function doFind(){
+  var f=$('#ff');if(!f||ST.busy)return;var fd=new FormData(f),k=String(fd.get('kode')||'').trim().toUpperCase(),w=String(fd.get('wa')||'');
+  ST.fk=k;ST.fw=w;
+  if(k.length<6||w.replace(/\D/g,'').length<9){ST.err='Isi kode pesanan dan nomor WhatsApp dengan benar.';var e=$('#fferr');e.textContent=ST.err;e.hidden=false;return}
+  ST.busy=true;ST.err='';draw();
+  try{
+    var r=await api('cari_pesanan',{p_code:k,p_wa:w});
+    if(!r||!r.ada){ST.busy=false;ST.err='Pesanan tidak ditemukan. Cek lagi kode dan nomor WhatsApp-nya.';return draw()}
+    store('jm_o_'+TRIP,{code:r.code,secret:r.secret});
+    var ok=await loadOrder({code:r.code,secret:r.secret});ST.busy=false;
+    if(ok){go('order');startPoll()}else draw();
+  }catch(e){ST.busy=false;ST.err=e.message;draw()}
 }
 async function loadOrder(o){
   try{var s=await api('status_pesanan',{p_code:o.code,p_secret:o.secret});
@@ -446,6 +468,8 @@ document.addEventListener('click',function(ev){
   else if(a==='dl-qris')dlQris();
   else if(a==='copy-total'){var t=String(Math.round(ST.order.total));try{navigator.clipboard.writeText(t).then(function(){toast('Nominal disalin: '+t)},function(){toast('Nominal: '+t)})}catch(e){toast('Nominal: '+t)}}
   else if(a==='new-order'){store('jm_o_'+TRIP,null);ST.saved=null;ST.order=null;go('catalog')}
+  else if(a==='find'){ST.back=window.scrollY;go('find')}
+  else if(a==='do-find')doFind();
   else if(a==='reload')location.reload();
   else if(a==='zoom'){var it3=itemById(id);if(it3&&it3.foto){var z=document.createElement('div');z.className='zoom';z.innerHTML='<img src="'+esc(PUB+it3.foto)+'" alt="'+esc(it3.nama)+'">';z.onclick=function(){z.remove()};document.body.appendChild(z)}}
 });
@@ -453,6 +477,7 @@ function ck(){
   if(!cartLines().length){go('catalog');return}
   var el=$('#cklist');if(el)el.innerHTML=ckList();var t=$('#ckt');if(t)t.textContent=rp(cartTotal().total);
 }
+document.addEventListener('submit',function(ev){ev.preventDefault();if(ev.target.id==='ff')doFind()});
 document.addEventListener('input',function(ev){
   var t=ev.target;
   if(t.id==='q'){ST.q=t.value;applyFilter()}
