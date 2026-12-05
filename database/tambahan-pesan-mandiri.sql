@@ -31,6 +31,9 @@ create table if not exists item_publik (
 );
 create index if not exists item_publik_shop_idx on item_publik (shop_id);
 
+-- Profil toko untuk halaman pesan (isi sendiri oleh pemilik): tentang, kota, wa, ig, sejak, qris_nama
+alter table shops add column if not exists profil jsonb not null default '{}'::jsonb;
+
 -- ============================================================
 -- 2) Pesanan dari pelanggan (area tunggu sebelum lunas)
 -- ============================================================
@@ -78,6 +81,19 @@ create index if not exists order_items_order_idx on order_items (order_id);
 create index if not exists order_items_item_idx on order_items (item_id);
 create index if not exists order_items_shop_idx on order_items (shop_id);
 
+-- Ulasan hanya dari pembeli yang pesanannya Lunas, dan baru tampil setelah disetujui tim toko
+create table if not exists ulasan (
+  id         uuid primary key default gen_random_uuid(),
+  shop_id    uuid not null references shops(id) on delete cascade,
+  order_id   uuid not null unique references orders(id) on delete cascade,
+  nama       text not null,
+  rating     smallint not null check (rating between 1 and 5),
+  teks       text,
+  status     text not null default 'menunggu' check (status in ('menunggu','tampil','sembunyi')),
+  created_at timestamptz not null default now()
+);
+create index if not exists ulasan_shop_idx on ulasan (shop_id, status, created_at desc);
+
 -- ============================================================
 -- 3) Row Level Security: tertutup untuk publik, terbuka hanya untuk tim toko
 -- ============================================================
@@ -108,8 +124,22 @@ grant delete on orders to authenticated;
 grant select, insert, update, delete on item_publik to authenticated;
 grant execute on all functions in schema public to authenticated;
 
+alter table ulasan enable row level security;
+drop policy if exists ulasan_read on ulasan;
+create policy ulasan_read on ulasan for select
+  using ((select has_role(shop_id, array['owner','pencatat']::member_role[])));
+drop policy if exists ulasan_upd on ulasan;
+create policy ulasan_upd on ulasan for update
+  using ((select has_role(shop_id, array['owner','pencatat']::member_role[])))
+  with check ((select has_role(shop_id, array['owner','pencatat']::member_role[])));
+drop policy if exists ulasan_del on ulasan;
+create policy ulasan_del on ulasan for delete
+  using ((select has_role(shop_id, array['owner','pencatat']::member_role[])));
+grant select, delete on ulasan to authenticated;
+grant update (status) on ulasan to authenticated;
+
 -- Pengunjung tidak boleh menyentuh tabel sama sekali (RLS sudah menolak, ini lapisan kedua)
-revoke all on orders, order_items, item_publik from anon;
+revoke all on orders, order_items, item_publik, ulasan from anon;
 
 -- ============================================================
 -- 4) Fungsi bantu
@@ -149,13 +179,21 @@ begin return split_part(p, '/', 1)::uuid; exception when others then return null
 -- 5a) Katalog: hanya kolom aman. Tidak ada harga beli, kurs, atau data pesanan.
 create or replace function katalog_publik(p_code text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare t trips; s shops; arr jsonb;
+declare t trips; s shops; arr jsonb; prof jsonb; v_done int; v_cnt int; v_rat numeric; ul jsonb;
 begin
   select * into t from trips where public_code = upper(trim(p_code));
   if not found then return jsonb_build_object('ada', false); end if;
   select * into s from shops where id = t.shop_id;
+  prof := jsonb_build_object(
+    'tentang', left(coalesce(s.profil->>'tentang',''), 300), 'kota', left(coalesce(s.profil->>'kota',''), 60),
+    'wa', left(regexp_replace(coalesce(s.profil->>'wa',''), '\D', '', 'g'), 16), 'ig', left(regexp_replace(coalesce(s.profil->>'ig',''), '[^A-Za-z0-9._]', '', 'g'), 40),
+    'sejak', left(regexp_replace(coalesce(s.profil->>'sejak',''), '\D', '', 'g'), 4), 'qris_nama', left(coalesce(s.profil->>'qris_nama',''), 60));
+  select count(*) into v_done from orders where shop_id = s.id and status = 'lunas';
+  select count(*), round(avg(rating)::numeric, 1) into v_cnt, v_rat from ulasan where shop_id = s.id and status = 'tampil';
+  select coalesce(jsonb_agg(jsonb_build_object('nama', x.nama, 'rating', x.rating, 'teks', x.teks, 'tgl', x.created_at) order by x.created_at desc), '[]'::jsonb)
+    into ul from (select nama, rating, teks, created_at from ulasan where shop_id = s.id and status = 'tampil' order by created_at desc limit 8) x;
   if not t.public_open then
-    return jsonb_build_object('ada', true, 'buka', false, 'toko', s.name, 'trip', t.name);
+    return jsonb_build_object('ada', true, 'buka', false, 'toko', s.name, 'trip', t.name, 'profil', prof);
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
            'id', x.id, 'nama', x.name, 'harga', x.sell_price, 'kat', x.cat, 'foto', x.photo, 'sisa', x.sisa)
@@ -168,7 +206,8 @@ begin
     limit 300
   ) x;
   return jsonb_build_object('ada', true, 'buka', true, 'toko', s.name, 'trip', t.name, 'deadline', t.deadline,
-                            'qris', s.qris_path, 'info', s.pesan_info, 'items', arr);
+                            'qris', s.qris_path, 'info', s.pesan_info, 'profil', prof, 'selesai', v_done,
+                            'rating', v_rat, 'jml_ulasan', v_cnt, 'ulasan', ul, 'items', arr);
 end $$;
 
 -- 5b) Buat pesanan. Harga diambil dari server. Stok dikunci supaya tidak terjual dua kali.
@@ -274,7 +313,9 @@ begin
   st := case when o.status = 'menunggu_bayar' and o.expires_at <= now() then 'kedaluwarsa' else o.status end;
   return jsonb_build_object('ada', true, 'code', o.code, 'status', st, 'total', o.total, 'nama', o.name, 'metode', o.method,
     'alamat', o.address, 'alasan', o.reject_reason, 'toko', s.name, 'qris', s.qris_path, 'info', s.pesan_info,
-    'proof_path', o.proof_path, 'dibuat', o.created_at, 'batas', o.expires_at, 'items', its);
+    'proof_path', o.proof_path, 'dibuat', o.created_at, 'batas', o.expires_at, 'items', its,
+    'profil', jsonb_build_object('qris_nama', left(coalesce(s.profil->>'qris_nama',''), 60), 'wa', left(regexp_replace(coalesce(s.profil->>'wa',''), '\D', '', 'g'), 16)),
+    'ulasan', (select jsonb_build_object('rating', u.rating, 'status', u.status) from ulasan u where u.order_id = o.id));
 end $$;
 
 -- 5d) Setelah bukti terunggah, ubah status menjadi menunggu verifikasi
@@ -322,6 +363,25 @@ begin
   update orders set status = 'batal' where id = o.id;
   return jsonb_build_object('status', 'batal');
 end $$;
+
+-- Ulasan: hanya pemegang pesanan Lunas, satu kali per pesanan, tanpa tautan, menunggu persetujuan toko
+create or replace function kirim_ulasan(p_code text, p_secret text, p_rating int, p_teks text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare o orders; w text[]; v_nama text; v_teks text;
+begin
+  select * into o from orders where code = upper(trim(p_code)) for update;
+  if not found or o.secret <> coalesce(p_secret, '') then raise exception 'Pesanan tidak ditemukan.'; end if;
+  if o.status <> 'lunas' then raise exception 'Ulasan bisa ditulis setelah pesananmu lunas.'; end if;
+  if p_rating is null or p_rating < 1 or p_rating > 5 then raise exception 'Pilih jumlah bintang dulu.'; end if;
+  if exists (select 1 from ulasan where order_id = o.id) then raise exception 'Kamu sudah memberi ulasan untuk pesanan ini.'; end if;
+  v_teks := left(regexp_replace(trim(coalesce(p_teks, '')), '[[:cntrl:]]+', ' ', 'g'), 240);
+  if v_teks ~* '(https?:|www\.|\.com|\.id\y|\.net|wa\.me|@[a-z0-9_]{3,})' then raise exception 'Ulasan tidak boleh berisi tautan atau akun.'; end if;
+  w := regexp_split_to_array(trim(o.name), '\s+');
+  v_nama := initcap(left(w[1], 20)) || case when array_length(w, 1) > 1 then ' ' || upper(left(w[2], 1)) || '.' else '' end;
+  insert into ulasan (shop_id, order_id, nama, rating, teks) values (o.shop_id, o.id, v_nama, p_rating, nullif(v_teks, ''));
+  return jsonb_build_object('status', 'menunggu');
+end $$;
+grant execute on function kirim_ulasan(text,text,int,text) to anon, authenticated;
 
 -- Cari pesanan di HP lain / setelah data browser terhapus: kode order + nomor WA yang sama.
 -- Salah tebak diperlambat supaya tidak bisa ditebak-tebak.
