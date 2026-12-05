@@ -51,13 +51,14 @@ create table if not exists orders (
   proof_path    text,                                 -- lokasi bukti bayar di bucket 'bukti-bayar'
   proof_at      timestamptz,
   reject_reason text,
-  expires_at    timestamptz not null default now() + interval '48 hours',
+  expires_at    timestamptz not null default now() + interval '24 hours',
   created_at    timestamptz not null default now(),
   verified_at   timestamptz,
   verified_by   uuid references auth.users(id),
   customer_id   uuid references customers(id) on delete set null,
   proof_deleted boolean not null default false
 );
+alter table orders alter column expires_at set default now() + interval '24 hours';
 create index if not exists orders_shop_status_idx on orders (shop_id, status);
 create index if not exists orders_trip_status_idx on orders (trip_id, status);
 create index if not exists orders_phone_idx on orders (trip_id, phone);
@@ -211,6 +212,10 @@ begin
     raise exception 'Antrean pesanan sedang penuh. Coba lagi nanti ya.';
   end if;
 
+  if (select count(*) from orders where trip_id = t.id and created_at > now() - interval '10 minutes') >= 40 then
+    raise exception 'Pesanan sedang ramai sekali. Tunggu sebentar lalu coba lagi.';
+  end if;
+
   perform 1 from items where id = any(v_ids) order by id for update;
 
   v_code := null;
@@ -302,7 +307,7 @@ begin
     if v_sisa is not null and r.qty > v_sisa then raise exception 'Maaf, "%" sudah habis dipesan orang lain. Buat pesanan baru ya.', r.name; end if;
   end loop;
   v_path := o.shop_id || '/' || o.id || '-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12) || '.webp';
-  update orders set status = 'menunggu_bayar', proof_path = v_path, reject_reason = null, expires_at = now() + interval '24 hours' where id = o.id;
+  update orders set status = 'menunggu_bayar', proof_path = v_path, reject_reason = null, expires_at = now() + interval '12 hours' where id = o.id;
   return jsonb_build_object('status', 'menunggu_bayar', 'proof_path', v_path);
 end $$;
 
@@ -317,6 +322,21 @@ begin
   update orders set status = 'batal' where id = o.id;
   return jsonb_build_object('status', 'batal');
 end $$;
+
+-- Cari pesanan di HP lain / setelah data browser terhapus: kode order + nomor WA yang sama.
+-- Salah tebak diperlambat supaya tidak bisa ditebak-tebak.
+create or replace function cari_pesanan(p_code text, p_wa text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare o orders;
+begin
+  select * into o from orders where code = upper(trim(p_code));
+  if not found or o.phone <> norm_hp(p_wa) then
+    perform pg_sleep(0.6);
+    return jsonb_build_object('ada', false);
+  end if;
+  return jsonb_build_object('ada', true, 'code', o.code, 'secret', o.secret);
+end $$;
+grant execute on function cari_pesanan(text,text) to anon, authenticated;
 
 -- Izin unggah: hanya ke jalur milik pesanan yang masih menunggu bukti
 create or replace function bisa_unggah(p_name text) returns boolean

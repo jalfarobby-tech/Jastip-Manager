@@ -55,7 +55,7 @@ Pembeli memesan sendiri lewat `order.html?t=KODE`, membayar penuh lewat QRIS tok
 - Pengunjung tidak punya akses langsung ke tabel apa pun. Katalog, pesanan, dan unggah bukti lewat fungsi kecil di database. Harga selalu dihitung server, jadi tidak bisa diubah dari browser. Harga beli, kurs, untung, dan pesanan orang lain tidak pernah terbaca pengunjung.
 - Bukti bayar disimpan di bucket privat. Hanya pemilik dan pencatat toko itu yang bisa melihatnya (tautan sementara 5 menit).
 - Foto barang dan bukti bayar dikecilkan di HP sebelum diunggah (WebP, lebar maksimal 800 px, kualitas 0,75). Foto barang juga dibuatkan thumbnail 360 px untuk katalog supaya hemat kuota.
-- Stok yang diisi di aplikasi ikut menjaga barang tidak terjual dua kali. Pesanan yang belum dibayar menahan stok 48 jam.
+- Stok yang diisi di aplikasi ikut menjaga barang tidak terjual dua kali. Pesanan yang belum dibayar menahan stok 24 jam.
 - Satu nomor WhatsApp maksimal 3 pesanan yang belum dibayar. Antrean satu trip maksimal 400.
 - Menu **Pesan mandiri > Hapus bukti bayar lama** membersihkan foto bukti bayar lama supaya penyimpanan gratis tidak penuh.
 - Ongkir tidak masuk tagihan di halaman pesan. Kabari ongkirnya lewat WhatsApp dan catat di tab Kirim.
