@@ -863,6 +863,7 @@ nav.tabs button svg{transition:background-color .2s,transform .12s}
 /* ---- pesan mandiri ---- */
 .ogrid{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:760px){.ogrid{grid-template-columns:1fr 1fr}}
+.ordc.cx{background:transparent;border-style:dashed;opacity:.72}.ordc.cx b,.ordc.cx .oitems{text-decoration:line-through;text-decoration-color:var(--muted)}
 .osec{font-size:1.05rem;font-weight:800;margin:22px 0 10px}
 .ordc{border:1px solid var(--rule);border-radius:16px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px;min-width:0}
 .ordc .oh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -2960,7 +2961,7 @@ function revCard(u){
 function ordWhen(t){try{return new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function ordItems(o){return (o.order_items||[]).map(function(i){return esc(i.name)+(i.variant?' <span class="muted">('+esc(i.variant)+')</span>':'')+' ×'+i.qty}).join(' · ')}
 function ordCard(o){
-  var tone={menunggu_verifikasi:st('warn','Perlu dicek'),menunggu_bayar:st('mut','Belum bayar'),ditolak:st('bad','Bukti ditolak'),lunas:st('ok','Lunas'),batal:st('mut','Batal')}[o.status]||'';
+  var tone={menunggu_verifikasi:st('warn','Perlu dicek'),menunggu_bayar:st('mut','Belum bayar'),ditolak:st('bad','Bukti ditolak'),lunas:st('ok','Lunas'),batal:st('mut','Dibatalkan')}[o.status]||'';
   var tn=S.trips.find(function(x){return x.id===o.trip_id});
   var act='';
   if(o.status==='menunggu_verifikasi')act='<button class="btn primary sm" data-act="ord-open" data-id="'+o.id+'">Cek bukti bayar</button>';
@@ -2968,8 +2969,8 @@ function ordCard(o){
     var msg='Halo kak '+o.name+', pesananmu '+o.code+' (total '+rp(o.total)+') '+(o.status==='ditolak'?'belum bisa kami verifikasi'+(o.reject_reason?': '+o.reject_reason:'')+'. Mohon kirim bukti bayar yang baru ya.':'masih menunggu pembayaran. Kalau sudah bayar, tolong unggah bukti bayarnya di halaman pesanan ya.');
     act='<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+phone(o.phone)+'?text='+encodeURIComponent(msg)+'">'+ico('wa')+'Ingatkan lewat WA</a>';
   }else act='<button class="btn sm" data-act="ord-open" data-id="'+o.id+'">Lihat</button>';
-  return '<article class="ordc"><div class="oh"><div class="grow"><b>'+esc(o.name)+'</b><div class="ot"><span class="mono">'+esc(o.code)+'</span> · '+esc(ordWhen(o.proof_at&&o.status==='menunggu_verifikasi'?o.proof_at:o.created_at))+(tn&&S.trips.length>1&&tn.id!==(curTrip()||{}).id?' · '+esc(tn.nama):'')+'</div></div><b class="num">'+rp(o.total)+'</b></div>'+
-    '<div class="small">'+ordItems(o)+'</div><div class="ofoot">'+tone+act+'</div></article>';
+  return '<article class="ordc'+(o.status==='batal'?' cx':'')+'"><div class="oh"><div class="grow"><b>'+esc(o.name)+'</b><div class="ot"><span class="mono">'+esc(o.code)+'</span> · '+esc(ordWhen(o.proof_at&&o.status==='menunggu_verifikasi'?o.proof_at:o.created_at))+(tn&&S.trips.length>1&&tn.id!==(curTrip()||{}).id?' · '+esc(tn.nama):'')+'</div></div><b class="num">'+rp(o.total)+'</b></div>'+
+    '<div class="small oitems">'+ordItems(o)+'</div><div class="ofoot">'+tone+act+'</div></article>';
 }
 function viewBayar(C){
   var t=C.t;
@@ -2982,14 +2983,14 @@ function viewBayar(C){
   if(PB.err)h+='<p class="err" role="alert" style="margin-bottom:10px">'+esc(PB.err)+'</p>';
   if(!APP.noRev)setTimeout(function(){loadRev()},0);
   if(PB.ord==null)return h+'<div class="empty">Memuat…</div></div>';
-  var G={cek:[],tunggu:[],tolak:[],done:[]};
-  PB.ord.forEach(function(o){(o.status==='menunggu_verifikasi'?G.cek:o.status==='menunggu_bayar'?G.tunggu:o.status==='ditolak'?G.tolak:G.done).push(o)});
+  var G={cek:[],tunggu:[],tolak:[],done:[],batal:[]};
+  PB.ord.forEach(function(o){(o.status==='menunggu_verifikasi'?G.cek:o.status==='menunggu_bayar'?G.tunggu:o.status==='ditolak'?G.tolak:o.status==='batal'?G.batal:G.done).push(o)});
   G.cek.reverse();
   function sec(title,arr,hint){return arr.length?'<h2 class="osec">'+title+' <span class="muted">('+arr.length+')</span></h2>'+(hint?'<p class="small muted" style="margin:-4px 0 8px">'+hint+'</p>':'')+'<div class="ogrid">'+arr.map(ordCard).join('')+'</div>':''}
   if(!PB.ord.length)h+='<div class="empty"><h2>Belum ada pesanan masuk</h2><p>Pesanan dari halaman pesan mandiri akan muncul di sini. Bagikan tautannya ke pembeli lewat tombol Atur pesan mandiri.</p></div>';
   else{
     if(!G.cek.length)h+='<div class="empty" style="padding:18px 8px">Tidak ada pembayaran yang perlu dicek sekarang.</div>';
-    h+=sec('Perlu dicek',G.cek,'Cek dulu mutasi rekening atau e-wallet, baru tandai lunas.')+sec('Belum bayar',G.tunggu)+sec('Bukti ditolak',G.tolak,'Menunggu pembeli kirim bukti yang baru.')+sec('Selesai di trip ini',G.done.slice(0,40));
+    h+=sec('Perlu dicek',G.cek,'Cek dulu mutasi rekening atau e-wallet, baru tandai lunas.')+sec('Belum bayar',G.tunggu)+sec('Bukti ditolak',G.tolak,'Menunggu pembeli kirim bukti yang baru.')+sec('Lunas di trip ini',G.done.slice(0,40),'Sudah masuk daftar belanja.')+sec('Dibatalkan',G.batal.slice(0,20),'Tidak perlu diproses. Pembeli membatalkan sendiri atau waktu bayarnya habis.');
   }
   if(PB.rev&&PB.rev.length){var w=PB.rev.filter(function(u){return u.status==='menunggu'}),o2=PB.rev.filter(function(u){return u.status!=='menunggu'});h+='<h2 class="osec">Ulasan pembeli <span class="muted">('+PB.rev.length+')</span></h2><p class="small muted" style="margin:-4px 0 8px">Ulasan baru tampil di halaman toko hanya setelah kamu tekan Tampilkan.</p><div class="ogrid">'+w.concat(o2).map(revCard).join('')+'</div>'}
   return h+'</div>';
