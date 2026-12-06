@@ -13,23 +13,23 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --paper:#f3f4f1; --surface:#ffffff; --sunken:#eceee9; --rule:#dfe2dc; --rule-strong:#8f968c;
-  --ink:#15191a; --muted:#566058;
-  --blue:#146c4a; --blue-ink:#ffffff; --blue-soft:#e0efe7;
+  --paper:#f3f0e8; --surface:#fffdf9; --sunken:#ece8dc; --rule:#e3ddd0; --rule-strong:#a59d8a;
+  --ink:#17171c; --muted:#5b584f;
+  --blue:#2438c2; --blue-ink:#ffffff; --blue-soft:#e6e9fb;
   --hi:#ece7c9; --hi-ink:#1f1c08;
   --red:#cf2f29; --red-soft:#fdecea; --green:#0f7a3d; --green-soft:#e5f5ec; --amber:#97580a; --amber-soft:#fff3dc;
-  --bar:#ffffff; --bar-ink:#15191a;
+  --bar:#fffdf9; --bar-ink:#17171c;
   --f-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-head:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --paper:#0f1211; --surface:#171b1a; --sunken:#1f2423; --rule:#2a302e; --rule-strong:#6a736d;
-  --ink:#eef2ef; --muted:#a6b0a9;
-  --blue:#7fd1a3; --blue-ink:#07140d; --blue-soft:#17291f; --hi:#2c2a1a; --hi-ink:#f0e9c0;
+  --paper:#0b0e15; --surface:#141824; --sunken:#1b2030; --rule:#262c3d; --rule-strong:#5a647d;
+  --ink:#eef1f9; --muted:#a3acc0;
+  --blue:#93a5ff; --blue-ink:#0c1230; --blue-soft:#1d2548; --hi:#2c2a1a; --hi-ink:#f0e9c0;
   --red:#ff8d85; --red-soft:#3a1c1b; --green:#62d18f; --green-soft:#16301f; --amber:#f2b95b; --amber-soft:#35290f;
-  --bar:#171b1a; --bar-ink:#eef2ef;color-scheme:dark}}
+  --bar:#141824; --bar-ink:#eef1f9;color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;font-weight:500}
@@ -203,7 +203,7 @@ h2{font-size:1.1rem;font-weight:800;letter-spacing:-.005em}
 .trust li{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;font-size:.88rem;line-height:1.4;color:var(--muted)}
 .trust li+li{border-top:1px solid var(--rule)}
 @media(min-width:720px){.trust{display:grid;grid-template-columns:repeat(3,1fr)}.trust li+li{border-top:0;border-left:1px solid var(--rule)}}
-.trust svg{color:var(--blue);width:22px;height:22px;margin-top:1px}
+.trust .ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}.trust .ic svg{width:20px;height:20px}
 .trust b{display:block;color:var(--ink);font-size:.92rem}
 .btn{border-radius:10px;border-color:var(--rule-strong);background:var(--surface)}
 .btn:hover{background:var(--sunken)}
@@ -253,8 +253,10 @@ var ICO={
   plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
   back:'<path d="M15 5l-7 7 7 7"/>', dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>',
-  wa:'<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"/>',
-  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  wa:'<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z"/><path d="M9.3 8.4c.3-.3.7-.3.9.1l.7 1.5c.1.3-.1.5-.4.9-.2.2-.2.4 0 .7.5.8 1.2 1.4 2 1.8.3.1.5.1.7-.1.3-.4.5-.6.8-.5l1.4.7c.3.2.3.5.1.9-.5.9-1.5 1.2-2.6.9-2.5-.8-4.2-2.5-4.9-4.5-.3-.9 0-1.6.3-2.4z"/>',
+  ig:'<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.9" cy="7.1" r=".7" fill="currentColor" stroke="none"/>',
+  bag:'<path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+  receipt:'<path d="M6.5 3.5h11v17l-2.75-1.75L12 20.5l-2.75-1.75L6.5 20.5z"/><path d="M9.5 8.5h5M9.5 12h5"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   shield:'<path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z"/><path d="M8.7 12.2l2.3 2.3 4.3-4.6"/>',
   tag:'<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.2"/>',
@@ -341,8 +343,8 @@ function stars(n){var s='';for(var i=1;i<=5;i++)s+='<svg viewBox="0 0 24 24" ari
 function waLink(num,txt){return 'https://wa.me/'+String(num).replace(/\D/g,'')+(txt?'?text='+encodeURIComponent(txt):'')}
 function initial(s){return esc((s||'?').trim().charAt(0).toUpperCase())}
 function logoEl(d,big){var p=(d&&d.profil)||{};return '<span class="logo" aria-hidden="true">'+(p.logo?'<img src="'+esc(PUB+p.logo)+'" alt="" width="'+(big?64:36)+'" height="'+(big?64:36)+'">':initial(d&&d.toko))+'</span>'}
-var ACC={hijau:['#146c4a','#e0efe7','#7fd1a3','#17291f'],biru:['#1f45c9','#e6ebfd','#9bb0ff','#1a2342'],terakota:['#b4482a','#fbe9e2','#f0a287','#35201a'],plum:['#7a2f7d','#f3e5f3','#d9a0dc','#2f1a30'],hitam:['#1c1f21','#e9ebec','#e9ebec','#26292b'],teal:['#0d6b73','#def0f1','#77d3da','#14292b']};
-function applyAccent(key){var a=ACC[key]||ACC.hijau,dk=false;try{dk=matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}var r=document.documentElement.style;r.setProperty('--blue',dk?a[2]:a[0]);r.setProperty('--blue-soft',dk?a[3]:a[1]);r.setProperty('--blue-ink',dk?'#0b0f0d':'#ffffff')}
+var ACC={biru:['#2438c2','#e6e9fb','#93a5ff','#1d2548'],hijau:['#146c4a','#e0efe7','#7fd1a3','#17291f'],terakota:['#b4482a','#fbe9e2','#f0a287','#35201a'],plum:['#7a2f7d','#f3e5f3','#d9a0dc','#2f1a30'],hitam:['#1c1f21','#e9ebec','#e9ebec','#26292b'],teal:['#0d6b73','#def0f1','#77d3da','#14292b']};
+function applyAccent(key){var a=ACC[key]||ACC.biru,dk=false;try{dk=matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}var r=document.documentElement.style;r.setProperty('--blue',dk?a[2]:a[0]);r.setProperty('--blue-soft',dk?a[3]:a[1]);r.setProperty('--blue-ink',dk?'#0c1230':'#ffffff')}
 function header(back){
   var d=ST.data;
   return '<header class="top"><div class="in">'+(back?'<button class="bk" data-a="back" aria-label="Kembali">'+ico('back')+'</button>':'')+
@@ -365,11 +367,11 @@ function profilBlock(d){
   if(f.length)h+='<dl class="facts">'+f.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl>';
   var c='';
   if(p.wa)c+='<a class="btn sm" target="_blank" rel="noopener" href="'+esc(waLink(p.wa,'Halo, saya mau tanya soal pesanan di '+d.trip))+'">'+ico('wa')+'Chat penjual</a>';
-  if(p.ig)c+='<a class="btn sm" target="_blank" rel="noopener" href="https://instagram.com/'+esc(p.ig)+'">Instagram @'+esc(p.ig)+'</a>';
+  if(p.ig)c+='<a class="btn sm" target="_blank" rel="noopener" href="https://instagram.com/'+esc(p.ig)+'">'+ico('ig')+'Instagram @'+esc(p.ig)+'</a>';
   if(c)h+='<div class="contact">'+c+'</div>';
   h+='</section>';
   h+='<section class="hero"><h1>'+esc(d.trip)+'</h1>'+(d.deadline?'<span class="dl">'+ico('clock')+'Tutup '+esc(fmtDate(d.deadline))+esc(daysLeft(d.deadline))+'</span>':'')+'</section>';
-  h+='<ul class="trust"><li>'+ico('shield')+'<span><b>Bayar langsung ke penjual</b>Lewat QRIS toko, tanpa pihak ketiga.</span></li><li>'+ico('receipt')+'<span><b>Dicek sebelum dibelikan</b>Barang baru dibeli setelah pembayaranmu dicek.</span></li><li>'+ico('clock')+'<span><b>Status bisa dipantau</b>Cek kapan saja dengan kode pesananmu.</span></li></ul>';
+  h+='<ul class="trust"><li><span class="ic">'+ico('shield')+'</span><span><b>Bayar langsung ke penjual</b>Lewat QRIS toko, tanpa pihak ketiga.</span></li><li><span class="ic">'+ico('receipt')+'</span><span><b>Dicek sebelum dibelikan</b>Barang baru dibeli setelah pembayaranmu dicek.</span></li><li><span class="ic">'+ico('clock')+'</span><span><b>Status bisa dipantau</b>Cek kapan saja dengan kode pesananmu.</span></li></ul>';
   h+='<details class="safe"><summary>Bagaimana cara pesan dan bayarnya?</summary><div class="body"><ol class="steps small"><li>Pilih barang dan jumlahnya, lalu isi data pengiriman.</li><li>Kamu langsung mendapat kode pesanan dan tagihan lengkap.</li><li>Bayar penuh lewat QRIS toko, lalu kirim bukti bayar di halaman ini.</li><li>Penjual mengecek pembayaranmu. Setelah lunas, barangmu dibelikan.</li></ol>'+
     (p.qris_nama?'<p class="small muted">Nama penerima QRIS yang benar: <b>'+esc(p.qris_nama)+'</b>.</p>':'')+'</div></details>';
   return h;
@@ -391,7 +393,7 @@ function viewCatalog(){
   if(!d.items.length)h+='<div class="state"><h2>Belum ada barang</h2><p>Penjual belum menambahkan barang untuk dipesan. Coba lagi nanti.</p></div>';
   else h+='<div class="grid" id="grid">'+d.items.map(card).join('')+'</div><p id="none" class="state muted" hidden>Barang yang kamu cari tidak ada.</p>';
   h+=reviewsBlock(d)+'<p class="foot">Halaman ini hanya untuk memesan dan mengecek pesananmu.</p>';
-  h+='</div><div class="bar" id="bar" hidden><div class="in"><div class="sum"><b id="bt"></b><span id="bn"></span></div><button class="btn primary" data-a="checkout">Lanjut pesan</button></div></div>';
+  h+='</div><div class="bar" id="bar" hidden><div class="in"><div class="sum"><b id="bt"></b><span id="bn"></span></div><button class="btn primary" data-a="checkout">'+ico('bag')+'Lanjut pesan</button></div></div>';
   return h;
 }
 function card(it){
