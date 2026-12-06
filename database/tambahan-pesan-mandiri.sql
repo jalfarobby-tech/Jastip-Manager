@@ -187,7 +187,7 @@ begin
   prof := jsonb_build_object(
     'tentang', left(coalesce(s.profil->>'tentang',''), 300), 'kota', left(coalesce(s.profil->>'kota',''), 60),
     'wa', left(regexp_replace(coalesce(s.profil->>'wa',''), '\D', '', 'g'), 16), 'ig', left(regexp_replace(coalesce(s.profil->>'ig',''), '[^A-Za-z0-9._]', '', 'g'), 40),
-    'sejak', left(regexp_replace(coalesce(s.profil->>'sejak',''), '\D', '', 'g'), 4), 'qris_nama', left(coalesce(s.profil->>'qris_nama',''), 60));
+    'sejak', left(regexp_replace(coalesce(s.profil->>'sejak',''), '\D', '', 'g'), 4), 'qris_nama', left(coalesce(s.profil->>'qris_nama',''), 60), 'warna', case when s.profil->>'warna' in ('hijau','biru','terakota','plum','hitam','teal') then s.profil->>'warna' else 'hijau' end, 'logo', case when s.profil->>'logo' ~ '^[0-9a-f-]{36}/logo-[a-z0-9]+\.webp$' then s.profil->>'logo' else null end);
   select count(*) into v_done from orders where shop_id = s.id and status = 'lunas';
   select count(*), round(avg(rating)::numeric, 1) into v_cnt, v_rat from ulasan where shop_id = s.id and status = 'tampil';
   select coalesce(jsonb_agg(jsonb_build_object('nama', x.nama, 'rating', x.rating, 'teks', x.teks, 'tgl', x.created_at) order by x.created_at desc), '[]'::jsonb)
@@ -314,7 +314,7 @@ begin
   return jsonb_build_object('ada', true, 'code', o.code, 'status', st, 'total', o.total, 'nama', o.name, 'metode', o.method,
     'alamat', o.address, 'alasan', o.reject_reason, 'toko', s.name, 'qris', s.qris_path, 'info', s.pesan_info,
     'proof_path', o.proof_path, 'dibuat', o.created_at, 'batas', o.expires_at, 'items', its,
-    'profil', jsonb_build_object('qris_nama', left(coalesce(s.profil->>'qris_nama',''), 60), 'wa', left(regexp_replace(coalesce(s.profil->>'wa',''), '\D', '', 'g'), 16)),
+    'profil', jsonb_build_object('qris_nama', left(coalesce(s.profil->>'qris_nama',''), 60), 'wa', left(regexp_replace(coalesce(s.profil->>'wa',''), '\D', '', 'g'), 16), 'warna', case when s.profil->>'warna' in ('hijau','biru','terakota','plum','hitam','teal') then s.profil->>'warna' else 'hijau' end, 'logo', case when s.profil->>'logo' ~ '^[0-9a-f-]{36}/logo-[a-z0-9]+\.webp$' then s.profil->>'logo' else null end),
     'ulasan', (select jsonb_build_object('rating', u.rating, 'status', u.status) from ulasan u where u.order_id = o.id));
 end $$;
 
