@@ -1832,7 +1832,7 @@ document.addEventListener('click',async function(e){
   else if(a==='payinfo'){
     var pv=((document.getElementById('pay-info')||{}).value||'').trim();
     try{must(await sb.from('shops').update({pay_info:pv}).eq('id',APP.shop.id));APP.shop.pay=pv;toast(pv?'Info pembayaran disimpan':'Info pembayaran dikosongkan')}
-    catch(err){toast('Belum bisa disimpan. Jalankan SQL tambahan dulu (lihat README).')}
+    catch(err){toast('Belum bisa disimpan. Jalankan SQL tambahan dulu (folder database).')}
   }
   else if(a==='forgot'){
     var em=((document.getElementById('a-email')||{}).value||'').trim().toLowerCase();
