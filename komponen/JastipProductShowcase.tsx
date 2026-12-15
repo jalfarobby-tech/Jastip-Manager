@@ -19,8 +19,8 @@ import { AnimatePresence, animate, motion, useInView, useMotionValue, useReduced
 /* ---------- Warna & huruf asli Jastip Manager (mode terang) ---------- */
 const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
 const LIGHT = {
-  '--paper': '#f3f0e8', '--surface': '#fffdf9', '--sunken': '#f0ece2', '--rule': '#e3ddd0', '--rule-strong': '#b3ab9a',
-  '--ink': '#17171c', '--muted': '#5b584f',
+  '--paper': '#f7f8fa', '--surface': '#ffffff', '--sunken': '#eef0f4', '--rule': '#dde0e7', '--rule-strong': '#8d95a3',
+  '--ink': '#17171c', '--muted': '#5d6471',
   '--blue': '#2740d8', '--blue-deep': '#2433b5', '--blue-soft': '#e8ecff',
   '--hi': '#ffe14d', '--hi-ink': '#2a2300',
   '--red': '#cf2f29', '--red-soft': '#fdecea', '--green': '#0f7a3d', '--green-soft': '#e5f5ec', '--amber': '#97580a',
