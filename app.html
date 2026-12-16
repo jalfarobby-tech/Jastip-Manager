@@ -892,6 +892,40 @@ nav.tabs button svg{transition:background-color .2s,transform .12s}
 .tile .ti{background:var(--blue-soft)!important;color:var(--blue)!important}
 .logo{background:#2438c2!important}
 header.top .paste-btn,.deskpaste{box-shadow:none!important}
+/* ===== Bentuk tegas: sudut kecil, tanpa kotak/pil bulat. Navigasi bawah besar dan mudah ditekan ===== */
+.logo{border-radius:6px!important;background:#2438c2!important}
+.btn,input,select,textarea,.stepper button,.chk,.pick,.rsn .chip,.chipf,.tchips button,.tchips .tn,.sched .chip,.utabs,.pill,#pasteHint,.lux-edit,.tripsel select,header.top .menu-btn,header.top .paste-btn,.icon-btn,.fab,.ipph,.proofimg,.qrisimg,.ongrow input,.hint,.banner,.okpill,.fin2 div,.toast,.pr-card .pi,.tile .ti,.mrow .mi,.auth-brand .mark,.row .lead-n,.auth-card input,.swt{border-radius:8px!important}
+.card,.lux,.lux:not(.phero),.tile,.quick .btn,.stats>div,.tri-c,.ordc,.ordsum,.orow,.pr-card,.ongrow,.prio,.gain,.ccard,.groups .list,main .list,.profit,.waitbar,.allset,.paywait,.dash,.phero,.sheet-card{border-radius:10px!important}
+main{border-radius:10px}
+.hero{border-radius:0 0 12px 12px!important}
+.sheet{border-radius:14px 14px 0 0!important}
+.auth-card{border-radius:14px!important}
+.bar,.bar i,.hero .bar,.hero .bar i,.pbar,.pbar i,.lux-bar,.lux-bar i{border-radius:2px!important}
+nav.tabs .dot{border-radius:6px!important}
+.tile,.quick .btn,.card,.lux{box-shadow:none!important}
+header.top .paste-btn{width:44px;min-width:44px;margin-left:8px}
+header.top .menu-btn{border-radius:8px!important}
+.lux-edit{padding:6px 10px;border-radius:6px!important}
+
+@media(max-width:899px){
+  nav.tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--rule-strong);box-shadow:none;padding:0 0 env(safe-area-inset-bottom,0px)}
+  nav.tabs .in{max-width:none;margin:0}
+  nav.tabs button{position:relative;min-height:70px;padding:10px 0 8px;gap:5px;font-size:.78rem;font-weight:600;letter-spacing:0;border-radius:0!important;color:var(--muted);justify-content:center}
+  nav.tabs button+button{border-left:1px solid color-mix(in srgb,var(--rule) 60%,transparent)}
+  nav.tabs button svg{width:26px;height:26px;padding:0!important;border-radius:0!important;background:none!important;transform:none!important}
+  nav.tabs button[aria-current="true"]{color:var(--blue);font-weight:800;background:var(--blue-soft)}
+  nav.tabs button[aria-current="true"]::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--blue)}
+  nav.tabs button:active{background:var(--sunken)}
+  nav.tabs .dot{top:6px;left:calc(50% + 6px);min-width:18px;line-height:18px;font-size:.7rem}
+  main{padding-bottom:110px}
+  .lux{padding:16px}
+  .lux-h{font-size:clamp(1.4rem,6.4vw,1.8rem);line-height:1.2}
+  .quick{gap:8px}
+  .quick .btn{min-height:64px;padding:8px 6px;font-size:.88rem}
+  .quick .btn:first-child{background:#2438c2!important;border-color:#2438c2!important;color:#fff!important}
+  .quick .btn:first-child svg{stroke:#fff}
+}
+@media(max-width:599px){header.top .logo,header.top .in>.logo{display:none!important}header.top{padding-left:12px}}
 </style>
 </head>
 <body>
