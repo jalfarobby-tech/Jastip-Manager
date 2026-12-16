@@ -926,6 +926,55 @@ header.top .menu-btn{border-radius:8px!important}
   .quick .btn:first-child svg{stroke:#fff}
 }
 @media(max-width:599px){header.top .logo,header.top .in>.logo{display:none!important}header.top{padding-left:12px}}
+/* ===== Daftar rapat (bukan kartu bertumpuk) + navigasi bawah baru ===== */
+/* tab filter teks dengan garis bawah */
+.ptabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule);margin:2px 0 12px}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:46px;font:inherit;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer;position:relative;white-space:nowrap}
+.ptabs button .num{font-weight:700;margin-left:4px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptabs button[aria-selected="true"]{color:var(--ink);font-weight:800}
+.ptabs button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:var(--blue)}
+.ptabs button.hot .num{background:var(--red);color:#fff;padding:1px 7px;border-radius:4px}
+.ohint{margin:0 0 10px!important}
+/* satu wadah, baris dipisah garis tipis */
+.ogrid{display:block!important;background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;max-width:760px}
+.ogrid>.ordc,.ogrid>article{border:0!important;border-top:1px solid var(--rule)!important;border-radius:0!important;background:transparent!important;padding:14px 16px;gap:6px}
+.ogrid>:first-child{border-top:0!important}
+.ordc.cx{opacity:.6}
+.ordc .oh b:first-child{font-size:1rem}
+.ordc .oitems{color:var(--ink)}
+.ordc .ofoot{margin-top:4px}
+.cgrid{display:block!important;background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.cgrid .ccard{grid-template-columns:minmax(0,1fr) auto;border:0!important;border-top:1px solid var(--rule)!important;border-radius:0!important;background:transparent!important;padding:13px 16px;box-shadow:none!important;min-height:64px}
+.cgrid>:first-child{border-top:0!important}
+.cgrid .ccard .av{display:none!important}
+.cgrid .label{margin:0!important;padding:10px 16px;background:var(--sunken);border-top:1px solid var(--rule);font-size:.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cgrid>.label:first-child{border-top:0}
+.cgrid .ccard:active{background:var(--sunken)!important;transform:none}
+/* ringkasan atas tab: tanpa kotak */
+.phero{background:transparent!important;border:0!important;padding:2px 0 4px!important;box-shadow:none!important}
+.phero h1,.phero .ph-h{font-size:1.3rem}
+
+/* navigasi bawah: bersih, besar, tanpa kotak */
+@media(max-width:899px){
+  nav.tabs{background:var(--surface)!important;border-top:1px solid var(--rule)!important;box-shadow:0 -1px 0 rgba(0,0,0,.02);padding:0 0 env(safe-area-inset-bottom,0px)!important}
+  nav.tabs .in{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:none;margin:0}
+  nav.tabs button,nav.tabs button+button{position:relative;min-height:64px;padding:9px 0 7px;gap:4px;font-size:.74rem;font-weight:600;letter-spacing:0;color:var(--muted);background:transparent!important;border:0!important;border-radius:0!important;-webkit-tap-highlight-color:transparent}
+  nav.tabs button svg{width:25px;height:25px;stroke-width:1.9}
+  nav.tabs button[aria-current="true"]{color:var(--blue);font-weight:800}
+  nav.tabs button[aria-current="true"] svg{stroke-width:2.3}
+  nav.tabs button[aria-current="true"]::before{content:"";position:absolute;top:0;left:50%;width:34px;height:3px;margin-left:-17px;background:var(--blue);border-radius:0 0 3px 3px}
+  nav.tabs button:active{background:var(--sunken)!important}
+  nav.tabs .dot{top:7px;left:calc(50% + 5px);min-width:17px;line-height:17px;font-size:.68rem;box-shadow:0 0 0 2px var(--surface)}
+}
+
+.btn.iconly{width:44px;min-width:44px;padding:0;justify-content:center}
+.btn.iconly svg{margin:0}
+.pstat{display:flex;align-items:center;gap:8px;font-size:.92rem;padding:2px 0 10px;flex-wrap:wrap}
+.pstat .d{width:8px;height:8px;border-radius:50%;background:var(--rule-strong);flex:none}
+.pstat .d.on{background:#16a34a}
+.pstat .lnk{margin-left:auto;border:0;background:none;color:var(--blue);font:inherit;font-weight:800;padding:8px 0 8px 12px;cursor:pointer;min-height:40px}
+@media(max-width:899px){.page-hd{margin-bottom:6px}.page-hd h1{font-size:1.5rem}.page-hd .acts{gap:8px}}
 </style>
 </head>
 <body>
@@ -2647,6 +2696,7 @@ document.addEventListener('click',function(e){
   switch(a){
     case 'ord-open':{var oo=PB.ord&&PB.ord.find(function(x){return x.id===id});UI.modal={type:'ord',id:id};render();if(oo)loadProof(oo.proof_path);break}
     case 'ord-reload':loadOrders(false);loadPub(true);break;
+    case 'pay-tab':UI.payTab=el.dataset.t;render();break;
     case 'pub-open':UI.modal={type:'pub'};render();if(!PB.ipOk)loadIP();break;
     case 'ord-ok':arm('lunas-'+id,function(){ordVerify(id,true)});break;
     case 'ord-rej':UI.modal={type:'ord',id:id,rej:true};render();break;
@@ -3019,24 +3069,33 @@ function ordCard(o){
 function viewBayar(C){
   var t=C.t;
   if(PB.for!==t.id){PB.for=t.id;PB.ord=null;setTimeout(function(){loadOrders(true)},0)}
-  var h='<div class="page">'+pageHd('Pembayaran','<button class="btn sm" data-act="pub-open">'+ico('gear')+'Atur pesan mandiri</button><button class="btn sm" data-act="ord-reload">'+ico('refresh')+'Muat ulang</button>');
+  var h='<div class="page">'+pageHd('Pembayaran','<button class="btn sm iconly" data-act="pub-open" aria-label="Atur pesan mandiri" title="Atur pesan mandiri">'+ico('gear')+'</button><button class="btn sm iconly" data-act="ord-reload" aria-label="Muat ulang" title="Muat ulang">'+ico('refresh')+'</button>');
   if(APP.noOrd)return h+'<div class="empty"><h2>Fitur belum dipasang</h2><p>Jalankan file database/tambahan-pesan-mandiri.sql di Supabase satu kali, lalu muat ulang aplikasi.</p></div></div>';
   var pi=pubInfo();
-  h+=pi&&pi.open?'<div class="banner" style="margin-bottom:12px"><span>Pemesanan <b>dibuka</b> untuk trip ini.</span><button class="btn sm" data-act="pub-open">Bagikan tautan</button></div>'
-    :'<div class="banner" style="margin-bottom:12px"><span>Pemesanan mandiri belum dibuka untuk trip ini.</span><button class="btn sm" data-act="pub-open">Atur</button></div>';
+  h+='<div class="pstat"><span class="d'+(pi&&pi.open?' on':'')+'" aria-hidden="true"></span><span>'+(pi&&pi.open?'Pemesanan <b>dibuka</b>':'Pemesanan <b>belum dibuka</b>')+'</span><button class="lnk" data-act="pub-open">'+(pi&&pi.open?'Bagikan tautan':'Atur')+'</button></div>';
   if(PB.err)h+='<p class="err" role="alert" style="margin-bottom:10px">'+esc(PB.err)+'</p>';
   if(!APP.noRev)setTimeout(function(){loadRev()},0);
   if(PB.ord==null)return h+'<div class="empty">Memuat…</div></div>';
   var G={cek:[],tunggu:[],tolak:[],done:[],batal:[]};
   PB.ord.forEach(function(o){(o.status==='menunggu_verifikasi'?G.cek:o.status==='menunggu_bayar'?G.tunggu:o.status==='ditolak'?G.tolak:o.status==='batal'?G.batal:G.done).push(o)});
   G.cek.reverse();
-  function sec(title,arr,hint){return arr.length?'<h2 class="osec">'+title+' <span class="muted">('+arr.length+')</span></h2>'+(hint?'<p class="small muted" style="margin:-4px 0 8px">'+hint+'</p>':'')+'<div class="ogrid">'+arr.map(ordCard).join('')+'</div>':''}
   if(!PB.ord.length)h+='<div class="empty"><h2>Belum ada pesanan masuk</h2><p>Pesanan dari halaman pesan mandiri akan muncul di sini. Bagikan tautannya ke pembeli lewat tombol Atur pesan mandiri.</p></div>';
   else{
-    if(!G.cek.length)h+='<div class="empty" style="padding:18px 8px">Tidak ada pembayaran yang perlu dicek sekarang.</div>';
-    h+=sec('Perlu dicek',G.cek,'Cek dulu mutasi rekening atau e-wallet, baru tandai lunas.')+sec('Belum bayar',G.tunggu)+sec('Bukti ditolak',G.tolak,'Menunggu pembeli kirim bukti yang baru.')+sec('Lunas di trip ini',G.done.slice(0,40),'Sudah masuk daftar belanja.')+sec('Dibatalkan',G.batal.slice(0,20),'Tidak perlu diproses. Pembeli membatalkan sendiri atau waktu bayarnya habis.');
+    var RV=PB.rev||[],RVw=RV.filter(function(u){return u.status==='menunggu'});
+    var TB=[['cek','Perlu dicek',G.cek],['tunggu','Belum bayar',G.tunggu],['tolak','Ditolak',G.tolak],['done','Lunas',G.done],['batal','Batal',G.batal]];
+    if(RV.length)TB.push(['ulas','Ulasan',RV]);
+    var cur=UI.payTab,ok=TB.some(function(x){return x[0]===cur});
+    if(!ok){cur='done';['cek','tolak','tunggu'].some(function(k){var x=TB.find(function(y){return y[0]===k});if(x[2].length){cur=k;return true}})}
+    var HINT={cek:'Cek dulu mutasi rekening atau e-wallet, baru tandai lunas.',tolak:'Menunggu pembeli kirim bukti yang baru.',done:'Sudah masuk daftar belanja.',batal:'Tidak perlu diproses. Pembeli membatalkan sendiri atau waktu bayarnya habis.',ulas:'Ulasan baru tampil di halaman toko hanya setelah kamu tekan Tampilkan.'};
+    h+='<div class="ptabs" role="tablist">'+TB.map(function(x){var n=x[0]==='ulas'?RVw.length:x[2].length;return '<button role="tab" data-act="pay-tab" data-t="'+x[0]+'" aria-selected="'+(cur===x[0])+'"'+(x[0]==='cek'&&n?' class="hot"':'')+'>'+x[1]+(x[2].length?' <span class="num">'+(x[0]==='ulas'?x[2].length:n)+'</span>':'')+'</button>'}).join('')+'</div>';
+    var cc=TB.find(function(x){return x[0]===cur})[2];
+    if(!cc.length)h+='<div class="empty" style="padding:22px 8px">'+(cur==='cek'?'Tidak ada pembayaran yang perlu dicek sekarang.':'Belum ada.')+'</div>';
+    else{
+      h+=(HINT[cur]?'<p class="small muted ohint">'+HINT[cur]+'</p>':'');
+      var rows=cur==='ulas'?RVw.concat(RV.filter(function(u){return u.status!=='menunggu'})).map(revCard):(cur==='done'?cc.slice(0,40):cur==='batal'?cc.slice(0,20):cc).map(ordCard);
+      h+='<div class="ogrid">'+rows.join('')+'</div>';
+    }
   }
-  if(PB.rev&&PB.rev.length){var w=PB.rev.filter(function(u){return u.status==='menunggu'}),o2=PB.rev.filter(function(u){return u.status!=='menunggu'});h+='<h2 class="osec">Ulasan pembeli <span class="muted">('+PB.rev.length+')</span></h2><p class="small muted" style="margin:-4px 0 8px">Ulasan baru tampil di halaman toko hanya setelah kamu tekan Tampilkan.</p><div class="ogrid">'+w.concat(o2).map(revCard).join('')+'</div>'}
   return h+'</div>';
 }
 async function loadProof(p){
