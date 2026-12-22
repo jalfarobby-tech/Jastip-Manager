@@ -593,3 +593,39 @@ grant execute on function pemakaian_toko(uuid) to authenticated;
 
 analyze orders; analyze order_items;
 notify pgrst, 'reload schema';
+
+-- ============================================================
+-- 9) Pengetatan hak akses (aman dijalankan berulang; taruh PALING AKHIR)
+--    Baris "grant execute on all functions" di atas membuka semua fungsi untuk
+--    pengguna yang sudah login. Bagian ini menutup lagi yang tidak seharusnya.
+-- ============================================================
+-- Hanya pemilik sistem (lewat SQL Editor) yang boleh membuat toko untuk orang lain.
+do $$ begin
+  if to_regprocedure('public.admin_buat_toko(text,text)') is not null then
+    execute 'revoke all on function public.admin_buat_toko(text, text) from public, anon, authenticated';
+  end if;
+end $$;
+-- Kunci bot tersimpan di sini; tabelnya tidak perlu terlihat lewat API sama sekali.
+do $$ begin
+  if to_regclass('public.bot_config') is not null then
+    execute 'revoke all on table public.bot_config from anon, authenticated';
+  end if;
+end $$;
+-- Fungsi pemicu dijalankan otomatis oleh database, tidak perlu bisa dipanggil lewat API.
+do $$ declare r record; begin
+  for r in select p.oid::regprocedure as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public'
+             and (p.proname like 'trg\_%' or p.proname in ('auto_toko_pemilik','items_guard','items_set_sell_price','pricing_changed','rls_auto_enable'))
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', r.f);
+  end loop;
+end $$;
+-- Fungsi bantu: kunci jalur pencarian supaya tidak bisa dibelokkan.
+do $$ declare r record; begin
+  for r in select p.oid::regprocedure as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('fmt_rp','norm_hp','folder_shop')
+  loop
+    execute format('alter function %s set search_path = public, pg_temp', r.f);
+  end loop;
+end $$;
+notify pgrst, 'reload schema';
