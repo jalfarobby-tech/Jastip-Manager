@@ -975,6 +975,40 @@ header.top .menu-btn{border-radius:8px!important}
 .pstat .d.on{background:#16a34a}
 .pstat .lnk{margin-left:auto;border:0;background:none;color:var(--blue);font:inherit;font-weight:800;padding:8px 0 8px 12px;cursor:pointer;min-height:40px}
 @media(max-width:899px){.page-hd{margin-bottom:6px}.page-hd h1{font-size:1.5rem}.page-hd .acts{gap:8px}}
+/* ===== Tombol dan pilihan: tegas, besar, tanpa geser-geser ===== */
+.btn{min-height:48px;border-radius:8px!important;border:1.5px solid var(--rule-strong);font-weight:700}
+.btn.sm{min-height:44px}
+.btn.primary{font-weight:800}
+/* pilihan satu dari beberapa: satu baris kotak bersekat, pilihan aktif terisi penuh */
+.utabs{gap:0!important;padding:0!important;background:var(--surface)!important;border:1.5px solid var(--rule-strong);border-radius:8px!important;overflow:hidden;flex-wrap:nowrap!important}
+.utabs button{border-radius:0!important;min-height:48px;padding:6px 4px;color:var(--ink)!important;font-weight:600;background:transparent;box-shadow:none!important;border-left:1.5px solid var(--rule-strong);white-space:normal;line-height:1.15}
+.utabs button:first-child{border-left:0}
+.utabs button[aria-pressed="true"]{background:#2438c2!important;color:#fff!important;font-weight:800}
+.utabs button:active{background:var(--sunken)}
+.utabs button[aria-pressed="true"]:active{background:#1b2c9c!important}
+.utabs button{white-space:nowrap!important;font-size:.88rem}
+.utabs .cn{background:transparent!important;color:inherit!important;border-radius:0!important;padding:0!important;margin-left:5px;font-size:.88rem;font-weight:800;opacity:.85}
+/* pilih toko: semua terlihat sekaligus, tidak perlu digeser */
+.tchips{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0!important;gap:8px}
+.tchips button{flex:0 1 auto;max-width:100%!important;min-height:46px;padding:0 14px;border:1.5px solid var(--rule-strong);background:var(--surface)}
+/* saringan Pembayaran: kotak berisi angka, semua kelihatan */
+.ptabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible!important;border:0!important;margin:4px 0 14px!important}
+.ptabs button{display:flex!important;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;min-height:60px!important;padding:6px 4px!important;border:1.5px solid var(--rule-strong)!important;border-radius:8px;background:var(--surface)!important;color:var(--muted)!important;font-size:.84rem!important;font-weight:600!important;text-align:center;line-height:1.15}
+.ptabs button .num{margin:0!important;font-size:1.3rem!important;font-weight:800!important;line-height:1.1;color:var(--ink)!important;background:none!important;padding:0!important}
+.ptabs button[aria-selected="true"]{background:#2438c2!important;border-color:#2438c2!important;color:#fff!important}
+.ptabs button[aria-selected="true"] .num{color:#fff!important}
+.ptabs button[aria-selected="true"]::after{display:none!important}
+.ptabs button.hot:not([aria-selected="true"]){border-color:var(--red)!important}
+.ptabs button.hot:not([aria-selected="true"]) .num{color:var(--red)!important}
+/* centang belanja: kotak jelas, kelihatan bisa ditekan */
+.chk{width:56px;height:56px;border-radius:8px!important;border:2px solid #2438c2;background:transparent;color:#2438c2}
+.chk svg{opacity:.4}
+.chk:hover{background:var(--blue-soft)}
+.chk[aria-pressed="true"]{background:#167a46!important;border-color:#167a46!important;color:#fff!important}
+.chk[aria-pressed="true"] svg,.chk.part svg,.chk.sold svg{opacity:1}
+.chk.part{background:#2438c2!important;border-color:#2438c2!important;color:#fff!important}
+.chk.sold{border-color:var(--red)!important;color:var(--red)!important;background:transparent!important}
+.srow.topup{background:none!important;background-color:transparent!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -3087,7 +3121,7 @@ function viewBayar(C){
     var cur=UI.payTab,ok=TB.some(function(x){return x[0]===cur});
     if(!ok){cur='done';['cek','tolak','tunggu'].some(function(k){var x=TB.find(function(y){return y[0]===k});if(x[2].length){cur=k;return true}})}
     var HINT={cek:'Cek dulu mutasi rekening atau e-wallet, baru tandai lunas.',tolak:'Menunggu pembeli kirim bukti yang baru.',done:'Sudah masuk daftar belanja.',batal:'Tidak perlu diproses. Pembeli membatalkan sendiri atau waktu bayarnya habis.',ulas:'Ulasan baru tampil di halaman toko hanya setelah kamu tekan Tampilkan.'};
-    h+='<div class="ptabs" role="tablist">'+TB.map(function(x){var n=x[0]==='ulas'?RVw.length:x[2].length;return '<button role="tab" data-act="pay-tab" data-t="'+x[0]+'" aria-selected="'+(cur===x[0])+'"'+(x[0]==='cek'&&n?' class="hot"':'')+'>'+x[1]+(x[2].length?' <span class="num">'+(x[0]==='ulas'?x[2].length:n)+'</span>':'')+'</button>'}).join('')+'</div>';
+    h+='<div class="ptabs" role="tablist">'+TB.map(function(x){var n=x[0]==='ulas'?RVw.length:x[2].length;return '<button role="tab" data-act="pay-tab" data-t="'+x[0]+'" aria-selected="'+(cur===x[0])+'"'+(x[0]==='cek'&&n?' class="hot"':'')+'>'+x[1]+' <span class="num">'+(x[0]==='ulas'?x[2].length:n)+'</span>'+'</button>'}).join('')+'</div>';
     var cc=TB.find(function(x){return x[0]===cur})[2];
     if(!cc.length)h+='<div class="empty" style="padding:22px 8px">'+(cur==='cek'?'Tidak ada pembayaran yang perlu dicek sekarang.':'Belum ada.')+'</div>';
     else{
