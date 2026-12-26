@@ -1015,6 +1015,39 @@ header.top .menu-btn{border-radius:8px!important}
 .stepper button{border:0!important;background:transparent!important;color:var(--blue);width:48px!important;min-height:48px;border-radius:8px!important}
 .stepper button:active{background:var(--sunken)!important}
 .stepper input{border:0!important;border-bottom:2px solid var(--rule-strong)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+
+/* Beranda: tiket manifes kargo (garis sobekan, deretan batang progres, kode batang unik per trip) */
+.lux.mf:not(.phero){position:relative;overflow:hidden;padding:18px 18px 14px!important;border:1.5px solid var(--rule-strong)!important;border-radius:6px!important;background:var(--surface)!important;animation:mfin .45s ease-out both}
+.mf::after{display:none!important}
+.mf .lux-trip{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:1rem;min-width:0}
+.mf .lux-trip small{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.68rem;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.mf-art{position:absolute;right:18px;top:62px;width:64px;height:64px;fill:none;stroke:var(--rule-strong);stroke-width:1.6;stroke-linejoin:round;opacity:.55;pointer-events:none}
+.mf .lux-h{max-width:calc(100% - 76px);margin:22px 0 18px!important;font-size:clamp(1.35rem,5.6vw,1.9rem)!important;line-height:1.18}
+.mf-ticks{display:flex;gap:3px;height:22px}
+.mf-ticks i{flex:1;background:var(--sunken);border:1px solid var(--rule);border-radius:2px;min-width:0}
+.mf-ticks i.on{background:var(--blue);border-color:var(--blue);transform-origin:bottom;animation:mftick .35s ease-out both}
+.mf-cut{position:relative;margin:20px -18px 0;border-top:2px dashed var(--rule-strong);height:0}
+.mf-cut::before,.mf-cut::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:1.5px solid var(--rule-strong)}
+.mf-cut::before{left:-11px;clip-path:inset(0 0 0 50%)}.mf-cut::after{right:-11px;clip-path:inset(0 50% 0 0)}
+.mf .lux-st{border-top:0!important;margin:0!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mf .lux-st>div{padding:16px 0 0!important;border:0!important;display:block!important;text-align:left}
+.mf .lux-st>div+div{padding-left:14px!important;border-left:1px dashed var(--rule-strong)!important}
+.mf .lux-st dd{font-size:1.9rem!important;font-weight:800}
+.mf .lux-st dt{font-size:.78rem;color:var(--muted);opacity:1;margin-top:4px}
+.mf-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+.mf-foot .lux-meta{margin:0;font-size:.8rem;color:var(--muted);opacity:1;min-width:0}
+.mf-bc{flex:none;width:96px;height:22px;fill:var(--ink);opacity:.8}
+@keyframes mfin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mftick{from{transform:scaleY(.15);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.lux.mf:not(.phero),.mf-ticks i.on{animation:none!important}}
+
+/* semua tab filter: lebar sama rata dan simetris */
+.utabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.utabs button{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:6px 8px}
+.utabs .num{font-weight:800}
+.toolbar .utabs{flex:1 1 100%!important;max-width:520px}
+@media(max-width:380px){.utabs button{font-size:.82rem;padding:6px 4px}}
+@media(max-width:520px){.utabs button{font-size:.84rem;padding:6px 6px;gap:5px;line-height:1.1}}
 </style>
 </head>
 <body>
@@ -2145,10 +2178,16 @@ function viewHome(C){
   }
   var nCust=C.custs.filter(function(c){return c.tagihan>0||c.rows.length||c.wait.length||c.habis.length}).length;
   var net=T.estRev+T.ong-T.estCost-(+t.biayaLain||0);
-  var h='<div class="home2"><div class="col"><section class="lux"><div class="lux-top"><span class="lux-trip">'+esc(t.nama)+'</span>'+(owner?'<button class="lux-edit" data-act="trip-edit">Ubah trip</button>':'')+'</div>'+
-    '<h1 class="lux-h">'+esc(sentence)+'</h1>'+(T.codes>0?'<div class="lux-bar" role="img" aria-label="'+doneN+' dari '+T.codes+' barang sudah dibeli"><i style="width:'+pct+'%"></i></div>':'')+
+  var nT=T.codes>0?20:0,fT=T.codes?Math.round(doneN/T.codes*nT):0;if(doneN>0&&!fT)fT=1;
+  var ticks='';for(var q=0;q<nT;q++)ticks+='<i'+(q<fT?' class="on" style="animation-delay:'+(q*35+150)+'ms"':'')+'></i>';
+  var bc='',sd=0,sid=String(t.id||t.nama||'x');for(var q=0;q<sid.length;q++)sd=(sd*31+sid.charCodeAt(q))>>>0;
+  var bx=0;for(var q=0;q<34;q++){sd=(sd*1664525+1013904223)>>>0;var bw=1+(sd>>>28)%3;if(q%2===0)bc+='<rect x="'+bx+'" y="0" width="'+bw+'" height="22"/>';bx+=bw+(q%2===0?1:(1+(sd>>>26)%2))}
+  var h='<div class="home2"><div class="col"><section class="lux mf"><div class="lux-top"><span class="lux-trip"><small>TRIP</small>'+esc(t.nama)+'</span>'+(owner?'<button class="lux-edit" data-act="trip-edit">Ubah trip</button>':'')+'</div>'+
+    '<svg class="mf-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20 32 8l24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12M32 32v26"/><path d="M20 14l24 12v8"/></svg>'+
+    '<h1 class="lux-h">'+esc(sentence)+'</h1>'+(T.codes>0?'<div class="mf-ticks" role="img" aria-label="'+doneN+' dari '+T.codes+' barang sudah dibeli">'+ticks+'</div>':'')+
+    '<div class="mf-cut" aria-hidden="true"></div>'+
     '<dl class="lux-st"><div><dd>'+nCust+'</dd><dt>pelanggan</dt></div><div><dd>'+doneN+'<small>/'+T.codes+'</small></dd><dt>barang dibeli</dt></div><div><dd>'+piut.length+'</dd><dt>belum lunas</dt></div></dl>'+
-    (meta?'<p class="lux-meta">'+meta+'</p>':'')+'</section>'+
+    '<div class="mf-foot">'+(meta?'<p class="lux-meta">'+meta+'</p>':'<span></span>')+'<svg class="mf-bc" viewBox="0 0 '+bx+' 22" preserveAspectRatio="none" aria-hidden="true">'+bc+'</svg></div></section>'+
     '<div class="quick"><button class="btn" data-act="line-new">'+ico('plus')+'Pesanan baru</button><button class="btn" data-act="import-open">'+ico('wa')+'Tempel chat</button><button class="btn" data-act="item-new">'+ico('plus')+'Barang</button></div>'+siapHtml+
     '<section class="sec"><h2 class="sh">Perlu dikerjakan</h2><div class="prio">'+(rows.length?rows.slice(0,4).join('')+(rows.length>4?'<details class="more"><summary>Lihat '+(rows.length-4)+' lainnya</summary>'+rows.slice(4).join('')+'</details>':''):'<div class="okpill">'+dic('check')+'Tidak ada yang tertunda.</div>')+'</div></section></div>';
   h+='<div class="col">'+(owner?'<section class="gain"><div class="gain-l">Perkiraan untung bersih</div><div class="gain-v">'+rp(net)+'</div><div class="gain-s">Margin '+(T.estRev>0?Math.round(net/T.estRev*100):0)+'% dari omzet</div>'+'<details class="gain-more"><summary>Lihat rincian</summary>'+'<button class="linkbtn" data-act="trip-edit" style="margin-top:8px">Fee jastip '+nf(t.feePct||0)+'%'+(+t.feeFlat?' + Rp'+nf(t.feeFlat)+'/barang':'')+' · Ubah</button>'+
