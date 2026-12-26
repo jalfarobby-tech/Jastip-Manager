@@ -1048,6 +1048,34 @@ header.top .menu-btn{border-radius:8px!important}
 .toolbar .utabs{flex:1 1 100%!important;max-width:520px}
 @media(max-width:380px){.utabs button{font-size:.82rem;padding:6px 4px}}
 @media(max-width:520px){.utabs button{font-size:.84rem;padding:6px 6px;gap:5px;line-height:1.1}}
+
+/* Barang: daftar rapi seperti buku catatan toko */
+.padfab{padding-bottom:112px}
+@media(min-width:900px){.padfab{padding-bottom:24px}}
+.page.padfab .phero .pacts{display:grid;grid-template-columns:1fr;gap:8px}
+.page.padfab .phero .pacts .btn{width:100%;justify-content:center;min-height:48px;flex:none}
+.page.padfab .phero .pacts .btn .i{width:18px;height:18px}
+@media(min-width:900px){.page.padfab .phero .pacts{grid-template-columns:auto auto;justify-content:start}.page.padfab .phero .pacts .btn{width:auto}}
+#q-items.search{min-height:48px;margin:6px 0 4px}
+.groups{gap:22px}
+.groups .sec>.label{padding:0 0 8px!important;margin:0!important;border-bottom:2px solid var(--ink);align-items:baseline}
+.groups .sec>.label>span:first-child{font-size:1.05rem;font-weight:800}
+.groups .sec>.label .num{font-size:.8rem;font-weight:700;color:var(--muted)}
+.groups .list{border:0!important;background:transparent!important;border-radius:0!important;padding:0!important}
+.groups .list .row.item{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:14px;padding:14px 2px!important;min-height:72px;border-bottom:1px solid var(--rule);text-align:left}
+.groups .list .row.item:last-child{border-bottom:0}
+.groups .list .row.item:active{background:var(--sunken)}
+.row.item .code{display:none}
+.row.item .grow{min-width:0}
+.row.item .t{font-size:1rem;font-weight:700;line-height:1.3}
+.row.item .sub{margin-top:3px;font-size:.84rem;color:var(--muted);white-space:normal;overflow:visible}
+.row.item .end{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:none!important;text-align:right}
+.row.item .end b{font-size:1.02rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.item .bs{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.row.item .bs::before{content:"";width:8px;height:8px;border-radius:1px;background:var(--rule-strong);flex:none}
+.row.item .bs.ok::before{background:var(--green)}.row.item .bs.bad::before{background:var(--red)}.row.item .bs.wait::before{background:var(--amber)}
+.groups .area{margin:12px 0 0!important;padding:8px 0 6px!important;border-top:0!important;border-bottom:1px solid var(--rule);background:transparent!important}
+.groups .list>.area:first-child{margin-top:4px!important}
 </style>
 </head>
 <body>
@@ -2210,9 +2238,9 @@ function phero(label,head,pct,stats,acts){
 function viewBarang(C){
   var toko={},ord=0,habis=0;C.items.forEach(function(i){toko[tokoOf(i)||'Tanpa toko']=1;if(C.per[i.id].ordered>0)ord++;if(i.status==='habis')habis++});
   var tn=Object.keys(toko).length;
-  return '<div class="page">'+phero(C.t.nama,C.items.length?'<span class="num">'+C.items.length+'</span> barang dari '+tn+' toko.':'Belum ada barang di trip ini.',null,
-      [[C.items.length,'barang'],[ord,'sudah dipesan'],[habis,'habis']],
-      '<button class="btn primary dup" data-act="item-new">'+ico('plus')+'Tambah barang</button><button class="btn" data-act="item-bulk">Tempel banyak sekaligus</button>')+
+  return '<div class="page padfab">'+phero(C.t.nama,C.items.length?'<span class="num">'+C.items.length+'</span> barang dari '+tn+' toko.':'Belum ada barang di trip ini.',null,
+      [[ord,'sudah dipesan'],[C.items.length-ord,'belum ada pesanan'],[habis,'habis']],
+      '<button class="btn primary dup" data-act="item-new">'+ico('plus')+'Tambah barang</button><button class="btn" data-act="item-bulk">'+ico('plus')+'Tempel banyak sekaligus</button>')+
     '<input id="q-items" class="search" data-inp="q" type="search" placeholder="'+(isDN(C.t)?'Cari nama atau toko':'Cari nomor, nama, atau toko')+'" aria-label="Cari barang" value="'+esc(UI.q)+'">'+
     '<div id="list">'+itemsList(C)+'</div></div>';
 }
@@ -2224,7 +2252,7 @@ function itemsList(C){
   var hq={};C.custs.forEach(function(c){c.hold.forEach(function(h){hq[h.item.id]=(hq[h.item.id]||0)+h.qty})});
   var g={};arr.forEach(function(i){var k=tokoOf(i)||'Tanpa toko';(g[k]=g[k]||[]).push(i)});
   function brow(i){var p=C.per[i.id];
-    return '<button class="row item" data-act="item-edit" data-id="'+i.id+'"><span class="code">'+esc(i.kode)+'</span><div class="grow"><div class="t">'+esc(i.nama)+'</div><div class="sub">'+(isDN(t)?'Rp':esc(t.mata))+' '+nf(i.harga)+(i.stok!==''&&i.stok!=null?' · stok '+i.stok:'')+'</div></div>'+
+    return '<button class="row item" data-act="item-edit" data-id="'+i.id+'"><span class="code">'+esc(i.kode)+'</span><div class="grow"><div class="t">'+esc(String(i.nama||'').replace(/[\s\-\u2013\u2014]+$/,''))+'</div><div class="sub">Modal '+(isDN(t)?'Rp':esc(t.mata))+' '+nf(i.harga)+(i.stok!==''&&i.stok!=null?' · stok '+i.stok:'')+'</div></div>'+
       '<div class="end"><b>'+rp(p.price)+'</b>'+(i.status==='habis'?'<span class="bs bad">Habis</span>':i.status==='dibeli'?'<span class="bs ok">Dibeli</span>':'<span class="bs">'+(p.ordered?p.ordered+' dipesan':'Belum ada pesanan')+'</span>')+(hq[i.id]?'<span class="bs wait">'+hq[i.id]+' belum bayar</span>':'')+(i.fix>0?'<span class="bs">harga sendiri</span>':'')+'</div></button>'}
   return '<div class="groups">'+Object.keys(g).sort(natCmp).map(function(k){
     var byA={};g[k].forEach(function(i){var a=areaOf(i);(byA[a]=byA[a]||[]).push(i)});
