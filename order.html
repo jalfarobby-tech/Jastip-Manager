@@ -349,6 +349,16 @@ body:not([data-v=catalog]) .bar .in{max-width:680px}
   .trust .ic svg{width:18px;height:18px}
   .trust li{font-size:.84rem}
 }
+
+/* jumlah: tanpa kotak, angka polos dengan tombol - dan + di kiri-kanan */
+.qty{border:0!important;background:transparent!important;border-radius:0!important;overflow:visible;min-height:44px!important;gap:2px;align-items:center}
+.qty button,.qty button:first-child,.qty button:last-child{border:0!important;width:44px!important;height:44px;background:transparent!important;color:var(--btn,var(--blue))!important;border-radius:8px}
+.qty button{color:var(--ink)!important}
+.qty button svg{width:22px;height:22px;stroke-width:2.4}
+.qty button:active{background:var(--sunken)!important}
+.qty b{flex:none;min-width:30px;font-size:1.15rem!important;font-weight:800;text-align:center}
+.line .qty{width:auto!important}
+.sl .qty{width:auto!important;min-height:38px!important}.sl .qty button{width:38px!important;height:38px}
 </style>
 </head>
 <body>
