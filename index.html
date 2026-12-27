@@ -450,8 +450,6 @@ section>.wrap>.hd>.eye,#nota .tx>.eye{counter-increment:sec}
 section>.wrap>.hd>.eye::before,#nota .tx>.eye::before{content:"0" counter(sec) "  /  ";color:var(--muted);opacity:.7}
 body{counter-reset:sec}
 section+section{position:relative}
-section+section::before{content:"";position:absolute;left:0;right:0;top:0;border-top:1.5px dashed var(--rule-strong)}
-section+section::after{content:"";position:absolute;left:-12px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--rule-strong);box-shadow:calc(100vw - 22px + 24px) 0 0 -1.5px var(--bg);clip-path:inset(0 0 0 50%)}
 .hero-bc{margin-top:28px;display:flex;flex-direction:column;gap:6px;max-width:260px}
 .hero-bc svg{width:100%;height:34px;fill:var(--ink);opacity:.8}
 .hero-bc span{font:500 .68rem var(--mono);letter-spacing:.14em;color:var(--muted)}
@@ -483,13 +481,29 @@ svg.lg,img[src$="icon.svg"]{filter:hue-rotate(150deg) saturate(1.15)}
 section>.wrap>.hd>.eye::before,#nota .tx>.eye::before{color:var(--blue)}
 svg.lg,img[src$="icon.svg"]{filter:none}
 
-/* Mobile: langkah tersusun ke bawah (tanpa geser samping), kartu rata dan mudah dibaca */
-.flow{display:grid!important;grid-template-columns:1fr;gap:12px;overflow:visible!important;margin-inline:0!important;padding:0!important;scroll-snap-type:none!important}
-.flow .fs{flex:none!important;border-radius:10px!important;border:1px solid var(--rule);box-shadow:none!important;padding:16px!important}
+/* Alur kerja di HP: kartu geser ke samping seperti sebelumnya, sudut dirapikan */
+.flow .fs{border-radius:10px!important;border:1px solid var(--rule);box-shadow:none!important}
 .flow .fs .vis{border-radius:8px!important}
-.fpg,.fgo{display:none!important}
 .ftabs{flex-wrap:wrap;overflow:visible;margin-inline:0;padding:2px 0 6px}
 @media(max-width:480px){.hero .cta .btn{min-height:54px}.bar .btn{min-height:44px}}
+
+/* Hal-hal kecil: daftar bernomor satu kolom di HP, tanpa kartu sempit */
+@media(max-width:860px){
+.mini{display:block!important;margin-top:4px;counter-reset:mi;border-top:1px solid var(--rule)}
+.mini>div{background:transparent!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;padding:16px 0 16px 44px!important;position:relative;counter-increment:mi}
+.mini>div::before{content:counter(mi,decimal-leading-zero);position:absolute;left:0;top:18px;font:600 .74rem var(--mono);letter-spacing:.08em;color:var(--blue)}
+.mini b{font-size:1rem!important;margin-bottom:4px!important}
+.mini p{font-size:.9rem!important;line-height:1.55!important}
+}
+/* Bilah bawah di HP: Masuk dan Minta akses, rata dan jelas */
+@media(max-width:859px){
+.dock{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;min-height:0!important;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))!important;gap:10px!important;overflow:visible!important;background:var(--bg)!important;border:0!important;border-top:1px solid var(--rule)!important;box-shadow:none!important;color:var(--ink)!important}
+.dock a{min-height:50px;border-radius:8px;font-size:.95rem}
+.dock .d1{flex:0 0 34%!important;background:transparent!important;border:1.5px solid var(--rule-strong);color:var(--ink)!important}
+.dock .d2{flex:1!important;background:#2438c2!important;color:#fff!important}
+body{padding-bottom:76px}
+.bar nav .btn{display:none}
+}
 </style>
 </head>
 <body>
