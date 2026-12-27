@@ -15,7 +15,7 @@
 <title>Jastip Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Konsep: nota toko. Kertas putih, tinta biru bolpen, kode barang ditandai stabilo kuning, cap untuk status.
    Satu hal yang berani: nota pelanggan dan capnya. Sisanya tenang dan jelas. */
@@ -26,8 +26,8 @@
   --hi:#ffe14d; --hi-ink:#2a2300;
   --red:#cf2f29; --red-soft:#fdecea; --green:#0f7a3d; --green-soft:#e5f5ec; --amber:#97580a; --amber-soft:#fff3dc;
   --bar:#2740d8; --bar-ink:#ffffff;
-  --f-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --f-head:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;
+  --f-body:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-head:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   /* nama lama, dipakai komponen yang belum diganti */
   --bg:var(--surface); --line:var(--rule); --line-strong:var(--rule-strong); --accent:var(--blue); --accent-ink:var(--blue-ink); --accent-soft:var(--blue-soft);
@@ -417,7 +417,7 @@ button.pr-card{cursor:pointer}
 .tile small{overflow:hidden;text-overflow:ellipsis}
 
 /* ===== Tema butik: safir pekat, emas stabilo, serif ===== */
-:root{--serif:'Instrument Serif',Georgia,'Times New Roman',serif}
+:root{--serif:'Poppins',system-ui,sans-serif}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--paper:#f7f8fa;--ink:#17171c;--muted:#5d6471;--blue:#1b2a9a;--blue-soft:#e6e9fb;--bar:#0d1544;--rule:#dde0e7;--gold:#f0bf2a}}
 :root[data-theme="light"]{--paper:#f7f8fa;--ink:#17171c;--muted:#5d6471;--blue:#1b2a9a;--blue-soft:#e6e9fb;--bar:#0d1544;--rule:#dde0e7;--gold:#f0bf2a}
 body{background:var(--paper)}
@@ -1118,6 +1118,32 @@ header.top .menu-btn{border-radius:8px!important}
 .st.bad{color:#d8443b}.st.warn{color:#b66a0a}.st.ok{color:#167a46}
 [data-theme="dark"] .st.bad{color:#ff8f86}[data-theme="dark"] .st.warn{color:#f2b84b}[data-theme="dark"] .st.ok{color:#4fd58a}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .st.bad{color:#ff8f86}:root:not([data-theme="light"]) .st.warn{color:#f2b84b}:root:not([data-theme="light"]) .st.ok{color:#4fd58a}}
+
+/* Satu font di semua halaman: Poppins (sama dengan halaman depan). Judul tebal sedang, angka rapi. */
+h1,h2,h3,.auth-h,.auth-brand span{font-family:var(--f-head)!important;font-weight:600!important;letter-spacing:-.02em}
+body{font-family:var(--f-body)}
+input,select,textarea,button{font-family:inherit}
+
+/* Halaman masuk: senada dengan halaman depan (grafit netral, Poppins, sudut kecil, satu biru kobalt) */
+.auth{background:#0d0f14!important}
+.auth-hero::before{content:"MANIFES / MASUK";font:500 .72rem 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;color:#a1a8b6;order:-1;margin-top:6px}
+.auth-hero .auth-brand .mark{background:#2438c2!important;border-radius:8px!important}
+.auth-hero .auth-brand .mark::after{background:#fff!important}
+.auth-back{opacity:.75;font-weight:600;font-size:.9rem}
+.auth-h{font-family:var(--f-head)!important;font-weight:600!important;letter-spacing:-.03em!important;line-height:1.12!important;font-size:clamp(1.9rem,8vw,2.5rem)!important;text-shadow:none!important;max-width:12em;margin-top:auto}
+.auth-pts li{opacity:.9;font-size:.98rem}
+.auth-pts li::before{width:11px!important;height:6px!important;border-radius:0!important;background:transparent!important;border-left:2.5px solid #97a8ff;border-bottom:2.5px solid #97a8ff;transform:rotate(-45deg);top:.55em!important}
+.auth-card{background:var(--surface)!important;border-radius:10px 10px 0 0!important;box-shadow:none!important;border-top:1px solid rgba(255,255,255,.14)}
+.auth-card h1{font-size:1.7rem!important}
+.auth-card input{border-radius:8px!important;background:var(--sunken)!important;border:1.5px solid var(--rule)!important;min-height:52px}
+.auth-card input:focus{background:var(--surface)!important;border-color:#2438c2!important;box-shadow:none!important}
+.auth-card .btn.primary{border-radius:8px!important;min-height:52px;background:#2438c2!important}
+.peek{border-radius:8px!important}
+@media(min-width:560px){.auth-card{border-radius:10px!important}}
+@media(min-width:900px){.auth-card{border-radius:0!important;border-top:0;border-left:1px solid rgba(255,255,255,.1)}.auth-h{font-size:3rem!important}}
+.auth-card a{color:#2438c2;font-weight:600;text-underline-offset:3px}
+.auth-card .auth-h{margin:0}
+.auth-hero{padding-bottom:28px!important}
 </style>
 </head>
 <body>
