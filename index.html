@@ -518,6 +518,30 @@ body{padding-bottom:76px}
 .hd.in h2,.in .hd h2,.hd h2.in{clip-path:inset(0 0 -20% 0)}
 .mk-ticks i.on{transition-duration:.45s}
 @media(prefers-reduced-motion:reduce){.hero-bc::after{display:none}.hd h2.rv,.hd.rv h2{clip-path:none;transition:none}.sprog{display:none}}
+
+/* Alur kerja di laptop: tanpa kotak bergaris, panel kaca di atas latar lembut */
+@media(min-width:860px){
+#cara{position:relative;overflow:hidden}
+.flow{gap:56px!important}
+.flow .fs{border:0!important;background:none!important;padding:0!important;grid-template-columns:1fr 1.05fr!important;gap:80px!important;position:relative;isolation:isolate}
+.flow .fs::before{content:"";position:absolute;z-index:-1;width:420px;height:420px;border-radius:50%;right:6%;top:50%;transform:translateY(-50%);background:#2438c2;opacity:.16;filter:blur(90px)}
+.flow .fs:nth-child(even)::before{right:auto;left:6%;background:#5a6ee8}
+.flow .fs .tx{max-width:30rem}
+.flow .fs:nth-child(even) .tx{justify-self:end}
+.flow .fs .tx p{font-size:1.05rem;line-height:1.65}
+.flow .fs .tag{display:inline-block;padding:6px 12px;border-radius:8px;background:rgba(36,56,194,.08);color:var(--blue);font-weight:600}
+.flow .fs .vis{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.75);border-radius:14px!important;padding:24px!important;box-shadow:0 28px 60px -32px rgba(18,21,28,.4),inset 0 1px 0 rgba(255,255,255,.8)!important;max-width:30rem;width:100%}
+.flow .fs:nth-child(even) .vis{justify-self:start}
+.flow .fs:nth-child(odd) .vis{justify-self:end}
+.flow .fs .vis .fr,.flow .fs .vis .ck,.flow .fs .vis .bb{background:rgba(255,255,255,.62)!important;border:0;border-radius:8px}
+.flow .fs .vis .vh{margin-bottom:14px}
+}
+@media(min-width:860px) and (prefers-color-scheme:dark){
+.flow .fs::before{opacity:.3}
+.flow .fs .tag{background:rgba(147,165,255,.12)}
+.flow .fs .vis{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.16);box-shadow:0 28px 60px -32px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.flow .fs .vis .fr,.flow .fs .vis .ck,.flow .fs .vis .bb{background:rgba(255,255,255,.07)!important}
+}
 </style>
 </head>
 <body>
