@@ -1144,6 +1144,40 @@ input,select,textarea,button{font-family:inherit}
 .auth-card a{color:#2438c2;font-weight:600;text-underline-offset:3px}
 .auth-card .auth-h{margin:0}
 .auth-hero{padding-bottom:28px!important}
+
+/* Laptop & iPad: tata letak lebih seimbang */
+@media(min-width:600px) and (max-width:899px){
+header.top .paste-btn{width:44px!important;min-width:44px!important;max-width:44px;overflow:hidden;flex:none}
+header.top .paste-btn span{display:none!important}
+}
+@media(min-width:700px) and (max-width:1099px){
+.home2>.col+.col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.home2>.col+.col .gain{margin:0}
+.home2>.col+.col>.sec,.home2>.col+.col>div:not(.gain){margin:0}
+.page,main{--pad:28px}
+}
+@media(min-width:900px){
+body .utabs{display:flex!important;width:fit-content!important;max-width:100%;align-self:flex-start}
+body .utabs button{flex:0 0 auto!important;min-width:150px;padding:10px 24px!important}
+body .toolbar .utabs{flex:0 0 auto!important}
+nav.tabs button[aria-current="true"]{position:relative;box-shadow:inset 3px 0 0 var(--blue)}
+nav.tabs button{transition:background-color .15s,color .15s}
+nav.tabs button:hover:not([aria-current="true"]){background:var(--sunken)}
+.gain{border-left:3px solid var(--blue)!important;padding-left:24px!important}
+.gain-v{font-size:3.1rem!important;letter-spacing:-.03em}
+.btn,.prio .row,.ccard,.icard{transition:border-color .15s,background-color .15s,transform .12s}
+.quick .btn:hover,.icard:hover{border-color:var(--rule-strong)}
+}
+@media(min-width:1100px){
+.home2>.col+.col{position:sticky;top:84px;align-self:start}
+.home2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:36px!important}
+}
+@media(min-width:1000px){
+.cgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;background:var(--rule)!important;gap:1px;border-radius:10px}
+.cgrid>.ccard{background:var(--surface)!important;border:0!important}
+.cgrid>.label{grid-column:1/-1;background:var(--sunken)!important}
+.cgrid>.ccard:last-child:nth-child(odd){grid-column:1/-1}
+}
 </style>
 </head>
 <body>
